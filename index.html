@@ -10,58 +10,8 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Caveat:wght@700&family=Plus+Jakarta+Sans:wght@500;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="./wrap.css?v=1">
 <style>
-*{box-sizing:border-box;margin:0}
-[hidden]{display:none!important}
-:root{
-  --purple:#8E24FF;--ink:#1B0B3B;--pink:#FF5FA2;--sun:#FFC928;--mint:#22D6A4;--sky:#6C9BFF;--cream:#FFF4E2;
-  --font:"Plus Jakarta Sans",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
-  --pop:cubic-bezier(.2,1.5,.4,1);--out:cubic-bezier(.2,.8,.2,1);
-}
-html,body{height:100%}
-body{font-family:var(--font);color:#fff;background:var(--ink);overflow:hidden;-webkit-font-smoothing:antialiased;
-  -webkit-tap-highlight-color:transparent;user-select:none;-webkit-user-select:none}
-button{font:inherit;color:inherit;border:0;background:none;padding:0;cursor:pointer}
-:focus-visible{outline:4px solid #fff;outline-offset:3px;box-shadow:0 0 0 4px var(--ink)}
-.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
-
-/* ---------- scenes: each one fills the screen in its own colour ---------- */
-.scene{position:fixed;inset:0;background:var(--bg);color:var(--fg);visibility:hidden;overflow:hidden;
-  display:grid;place-items:center;padding:72px 26px 104px}
-.scene.on{visibility:visible}
-.in{position:relative;z-index:2;width:100%;max-width:620px;display:flex;flex-direction:column;align-items:center;
-  text-align:center;gap:clamp(10px,2.2vh,20px)}
-.kick{font-weight:800;font-size:clamp(15px,2.1vh,19px);letter-spacing:-.005em}
-h1,h2{font-weight:800;letter-spacing:-.035em;line-height:1.02;text-wrap:balance}
-h1{font-size:clamp(40px,min(11.5vw,8.4vh),78px)}
-h2{font-size:clamp(32px,min(9vw,6.6vh),60px)}
-.sub{font-weight:700;font-size:clamp(17px,2.4vh,22px);line-height:1.4;max-width:30ch;text-wrap:balance}
-.huge{font-weight:800;font-size:clamp(110px,min(44vw,32vh),300px);line-height:.86;letter-spacing:-.065em;
-  font-variant-numeric:tabular-nums}
-
-/* words jump in one after another */
-.w{display:inline-block;overflow:hidden;vertical-align:bottom;padding:.06em .05em .14em;margin:-.06em -.05em -.14em}
-.w > span{display:inline-block;transform:translateY(115%) rotate(8deg)}
-.active .w > span{animation:word .65s var(--out) forwards;animation-delay:calc(var(--n)*80ms + var(--d,200ms))}
-@keyframes word{to{transform:none}}
-.rise{opacity:0;transform:translateY(26px)}
-.active .rise{animation:rise .6s var(--out) forwards;animation-delay:var(--d,200ms)}
-@keyframes rise{to{opacity:1;transform:none}}
-.pop{opacity:0;transform:scale(.2) rotate(-14deg)}
-.active .pop{animation:pop .7s var(--pop) forwards;animation-delay:var(--d,200ms)}
-@keyframes pop{to{opacity:1;transform:rotate(var(--r,0deg))}}
-
-/* cut-paper shapes drifting behind everything */
-.deco{position:absolute;inset:0;z-index:0;pointer-events:none}
-.deco i{position:absolute;left:var(--x);top:var(--y);width:var(--s);height:var(--s);background:var(--c);
-  animation:drift var(--t) ease-in-out infinite alternate}
-.deco .half{border-radius:999px 999px 0 0;height:calc(var(--s)/2)}
-.deco .ring{background:none;border:calc(var(--s)/5) solid var(--c);border-radius:50%}
-.deco .tri{clip-path:polygon(50% 0,100% 100%,0 100%)}
-.deco .dot{border-radius:50%}
-.deco .bar{height:calc(var(--s)/4);border-radius:99px}
-@keyframes drift{from{transform:translate(0,0) rotate(0)}to{transform:translate(14px,-22px) rotate(38deg)}}
-
 /* ---------- 0. the envelope ---------- */
 #s-env{--bg:var(--ink);--fg:#fff}
 #s-env .in{gap:clamp(22px,4.4vh,44px)}
@@ -94,18 +44,11 @@ h2{font-size:clamp(32px,min(9vw,6.6vh),60px)}
 .open .e-flap{transform:rotateX(180deg);z-index:1;background:#7A1BE8}
 .env.open:not(.drag):not(.gone) .letter-face{animation:peek 1.3s ease-in-out infinite}
 @keyframes peek{0%,100%{transform:translateY(0)}50%{transform:translateY(-9%)}}
-.hint{min-height:2.8em;display:grid;place-items:center;font-weight:800;font-size:clamp(18px,2.6vh,23px)}
 
 /* ---------- 1. cover ---------- */
 #s-cover{--bg:var(--purple);--fg:#fff}
-.rows{position:absolute;inset:-4% -10%;z-index:1;display:flex;flex-direction:column;justify-content:space-between;pointer-events:none}
-.rows p{white-space:nowrap;font-weight:800;font-size:15vh;line-height:1;letter-spacing:-.05em;color:transparent;
-  -webkit-text-stroke:2px rgba(255,255,255,.2);width:max-content;animation:slide 26s linear infinite}
-.rows p:nth-child(even){animation-direction:reverse}
-@keyframes slide{to{transform:translateX(-50%)}}
 .burst{position:relative;width:min(58vw,36vh);aspect-ratio:1;display:grid;place-items:center;color:var(--ink)}
 .burst svg{position:absolute;inset:0;width:100%;height:100%;animation:spin 22s linear infinite}
-@keyframes spin{to{transform:rotate(360deg)}}
 .burst div{position:relative;display:grid;justify-items:center;font-weight:800;line-height:.82}
 .burst b{font-size:min(30vw,19vh);letter-spacing:-.06em}
 .burst span{font-size:min(6.4vw,4vh);letter-spacing:-.02em;margin-top:.35em}
@@ -151,12 +94,6 @@ h2{font-size:clamp(32px,min(9vw,6.6vh),60px)}
 
 /* ---------- 5. the crew ---------- */
 #s-crew{--bg:var(--pink);--fg:var(--ink)}
-.crew{display:flex;flex-wrap:wrap;justify-content:center;gap:10px 8px;max-width:520px;margin:1.4vh 0}
-.crew span{padding:.36em .7em .42em;border-radius:16px;font-weight:800;font-size:clamp(25px,min(7.6vw,5vh),42px);letter-spacing:-.03em;
-  background:var(--c);color:var(--t,var(--ink));box-shadow:0 5px 0 rgba(27,11,59,.9)}
-.crew .pop{animation-name:drop!important}
-@keyframes drop{0%{opacity:0;transform:translateY(-60vh) rotate(-30deg)}60%{opacity:1;transform:translateY(0) rotate(var(--r)) scale(1.06,.9)}
-  100%{opacity:1;transform:rotate(var(--r))}}
 
 /* ---------- 6. moments to flip ---------- */
 #s-high{--bg:var(--cream);--fg:var(--ink)}
@@ -186,44 +123,9 @@ h2{font-size:clamp(32px,min(9vw,6.6vh),60px)}
 
 /* ---------- 8. the note ---------- */
 #s-note{--bg:#fff;--fg:var(--ink)}
-.hand{font-family:Caveat,"Segoe Print",cursive;font-weight:700;font-size:clamp(30px,min(8.6vw,5.4vh),46px);line-height:1.16;text-align:left;
-  text-wrap:pretty;width:100%}
-.hand .w{overflow:visible;padding:0;margin:0}
-.hand .w > span{transform:none;opacity:0}
-.active .hand .w > span{animation:rise .3s ease forwards;animation-delay:calc(var(--n)*95ms + 500ms)}
-.sig{align-self:flex-end;font-weight:800;font-size:19px}
 
 /* ---------- 9. the keepsake ---------- */
 #s-end{--bg:var(--sun);--fg:var(--ink);padding-bottom:28px}
-#poster{display:block;width:min(72vw,calc(58vh*.8));aspect-ratio:4/5;border-radius:22px;box-shadow:0 12px 0 rgba(27,11,59,.95)}
-.acts{display:flex;flex-wrap:wrap;gap:10px;justify-content:center;margin-top:1vh}
-.btn{font-weight:800;font-size:16px;border-radius:999px;padding:15px 24px;background:var(--ink);color:#fff;transition:transform .2s var(--pop)}
-.btn:hover{transform:scale(1.05)}
-.btn.line{background:transparent;color:var(--ink);box-shadow:inset 0 0 0 3px var(--ink)}
-
-.sample{font-weight:700;font-size:13px;padding:5px 11px;border-radius:99px;background:var(--ink);color:#fff}
-
-/* ---------- controls ---------- */
-#ui{position:fixed;inset:0;z-index:9000;pointer-events:none;color:var(--fg,#fff);opacity:0;visibility:hidden;transition:color .3s .2s,opacity .3s}
-#ui.show{opacity:1;visibility:visible}
-#ui button{pointer-events:auto}
-.bars{position:absolute;top:max(14px,env(safe-area-inset-top));left:18px;right:64px;height:32px;display:flex;gap:5px;align-items:center}
-.bars i{flex:1;height:5px;border-radius:9px;overflow:hidden;position:relative}
-.bars i::before{content:"";position:absolute;inset:0;background:currentColor;opacity:.25}
-.bars b{position:absolute;inset:0;background:currentColor;border-radius:9px;transform:scaleX(0);transform-origin:left}
-#pause{position:absolute;top:max(8px,calc(env(safe-area-inset-top) - 6px));right:10px;width:44px;height:44px;display:grid;place-items:center}
-#pause svg{width:20px;height:20px;fill:currentColor}
-.nav{position:absolute;left:22px;right:22px;bottom:max(24px,env(safe-area-inset-bottom));display:flex;justify-content:space-between;align-items:center}
-#back{width:50px;height:50px;border-radius:50%;font-size:22px;font-weight:800;box-shadow:inset 0 0 0 3px currentColor}
-#next{font-weight:800;font-size:17px;border-radius:99px;padding:14px 28px;background:var(--fg);color:var(--bg)}
-#confetti{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:9500}
-
-@media (max-height:620px){.scene{padding-top:56px;padding-bottom:84px}}
-@media (prefers-reduced-motion:reduce){
-  *,*::before,*::after{animation:none!important;transition:none!important}
-  .rise,.pop,.w > span,.hand .w > span{opacity:1!important;transform:none!important}
-  .lap{stroke-dashoffset:0}
-}
 </style>
 </head>
 <body>
@@ -345,10 +247,11 @@ h2{font-size:clamp(32px,min(9vw,6.6vh),60px)}
 </div>
 <canvas id="confetti" aria-hidden="true"></canvas>
 
-<script>
-/* One page for everyone. Each person's details arrive inside their own link,
-   after "#d=", so this file holds no personal data. With no link data the page
-   shows the made-up person below. Text is written with textContent, never as HTML. */
+<script type="module">
+/* Work anniversary card. The engine, and how a link carries a person, is in wrap.js. */
+import { $, PAL, make, num, word, cap, str, int, list, isDate, day, reduced, loadCard, who, brokenLink, burst, burstAt, party, fill, dropIf, splitWords,
+  marquee, decorate, pullable, story, shake, posterKit, saveButton } from './wrap.js?v=1';
+
 const SAMPLE = {
   name: 'Sam Sample', first: 'Sam', team: 'Sample team', years: 2, since: '2024-12-15',
   after: 9, teamNow: 24, crew: ['Robin', 'Alex'], title: 'The Test Pilot',
@@ -356,95 +259,21 @@ const SAMPLE = {
   note: 'This is the preview card. A real one carries a note from your manager.', noteFrom: 'the preview', sample: true
 };
 const REEL = ['The Idea Machine', 'The Monday Slayer', 'The Calm in the Storm', 'The Good Vibes Officer', 'The Fixer of Things', 'The Coffee Scientist'];
-const PAL = { purple: '#8E24FF', ink: '#1B0B3B', pink: '#FF5FA2', sun: '#FFC928', mint: '#22D6A4', sky: '#6C9BFF', white: '#FFFFFF' };
-const WORDS = ['zero', 'one', 'two', 'three', 'four', 'five', 'six', 'seven', 'eight', 'nine', 'ten'];
-const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
-const $ = id => document.getElementById(id);
-const make = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; };
-const num = n => n.toLocaleString('en-GB');
-const word = n => WORDS[n] || String(n);
 
-function readLink() {
-  const m = location.hash.match(/[#&]d=([^&]+)/);
-  if (!m) return null;
-  try {
-    const bin = atob(m[1].replace(/-/g, '+').replace(/_/g, '/'));
-    return JSON.parse(new TextDecoder().decode(Uint8Array.from(bin, c => c.charCodeAt(0))));
-  } catch (e) { return null; }
-}
-function clean(raw) {
-  if (!raw || typeof raw !== 'object') return null;
-  const s = (v, n) => (typeof v === 'string' ? v.trim().slice(0, n) : '');
-  const int = (v, lo, hi) => (Number.isInteger(v) && v >= lo && v <= hi ? v : 0);
-  const name = s(raw.name, 80);
-  if (!name) return null;
-  const d = {
-    name, first: s(raw.first, 24) || name.split(' ')[0].slice(0, 24), team: s(raw.team, 60),
-    years: Math.max(1, Math.min(60, parseInt(raw.years, 10) || 1)),
-    since: /^\d{4}-\d{2}-\d{2}$/.test(raw.since || '') ? raw.since : '',
-    after: int(raw.after, 1, 200), teamNow: int(raw.teamNow, 2, 200),
-    crew: (Array.isArray(raw.crew) ? raw.crew : []).map(c => s(c, 18)).filter(Boolean).slice(0, 8),
-    title: s(raw.title, 40),
-    highlights: (Array.isArray(raw.highlights) ? raw.highlights : []).slice(0, 3)
-      .map(h => ({ e: s(h && h.e, 8), t: s(h && h.t, 110) })).filter(h => h.t),
-    note: s(raw.note, 260), noteFrom: s(raw.noteFrom, 40), sample: raw.sample === true
+const d = loadCard(raw => {
+  const c = {
+    ...who(raw), years: Math.max(1, Math.min(60, parseInt(raw.years, 10) || 1)), since: isDate(raw.since) ? raw.since : '',
+    after: int(raw.after, 1, 200), teamNow: int(raw.teamNow, 2, 200), crew: list(raw.crew, 8).map(n => str(n, 18)).filter(Boolean), title: str(raw.title, 40),
+    highlights: list(raw.highlights, 3).map(h => ({ e: str(h && h.e, 8), t: str(h && h.t, 110) })).filter(h => h.t),
+    note: str(raw.note, 260), noteFrom: str(raw.noteFrom, 40)
   };
-  if (d.after >= d.teamNow) d.after = 0;      // numbers that cannot both be true: leave the screen out
-  return d;
-}
-const hasLink = /[#&]d=/.test(location.hash);
-const DATA = clean(readLink()) || (hasLink ? null : clean(SAMPLE));
+  if (c.after >= c.teamNow) c.after = 0;      // numbers that cannot both be true: leave the screen out
+  return c;
+}, SAMPLE);
 
-/* ---------- confetti ---------- */
-const cv = $('confetti'), ctx = cv.getContext('2d');
-let bits = [], raf = null;
-function fit() {
-  const r = Math.min(devicePixelRatio || 1, 2);
-  cv.width = innerWidth * r; cv.height = innerHeight * r; ctx.setTransform(r, 0, 0, r, 0, 0);
-}
-fit(); addEventListener('resize', fit);
-function burst(x, y, n, spread, power, angle) {
-  if (reduced) return;
-  const cols = Object.values(PAL);
-  for (let i = 0; i < n; i++) {
-    const a = angle + (Math.random() - 0.5) * spread, v = power * (0.4 + Math.random() * 0.8);
-    bits.push({ x, y, vx: Math.cos(a) * v, vy: Math.sin(a) * v, w: 7 + Math.random() * 8, h: 9 + Math.random() * 12,
-      r: Math.random() * 6, vr: (Math.random() - 0.5) * 0.35, tilt: Math.random() * 3, vt: 0.08 + Math.random() * 0.12,
-      c: cols[i % cols.length], k: Math.random(), life: 0, ttl: 150 + Math.random() * 90 });
-  }
-  if (!raf) raf = requestAnimationFrame(tick);
-}
-function tick() {
-  ctx.clearRect(0, 0, innerWidth, innerHeight);
-  bits = bits.filter(p => p.life < p.ttl && p.y < innerHeight + 60);
-  for (const p of bits) {
-    p.life++; p.vy += 0.2; p.vx *= 0.985; p.vy *= 0.985; p.x += p.vx; p.y += p.vy; p.r += p.vr; p.tilt += p.vt;
-    ctx.save(); ctx.globalAlpha = Math.min(1, (p.ttl - p.life) / 30);
-    ctx.translate(p.x, p.y); ctx.rotate(p.r); ctx.fillStyle = ctx.strokeStyle = p.c;
-    if (p.k < 0.2) { ctx.beginPath(); ctx.arc(0, 0, p.w / 2, 0, 7); ctx.fill(); }
-    else if (p.k < 0.34) {                       // paper streamer
-      ctx.lineWidth = 4; ctx.lineCap = 'round'; ctx.beginPath();
-      for (let s = 0; s <= 22; s += 2) ctx.lineTo(s * 1.6 - 18, Math.sin(s / 3 + p.tilt) * 6);
-      ctx.stroke();
-    } else { ctx.scale(1, Math.cos(p.tilt)); ctx.fillRect(-p.w / 2, -p.h / 2, p.w, p.h); }
-    ctx.restore();
-  }
-  raf = bits.length ? requestAnimationFrame(tick) : null;
-}
-function party(big) {
-  const w = innerWidth, h = innerHeight;
-  burst(0, h * 0.85, big ? 80 : 40, 0.9, 22, -Math.PI / 3);
-  burst(w, h * 0.85, big ? 80 : 40, 0.9, 22, -Math.PI * 2 / 3);
-  if (big) burst(w / 2, h * 0.4, 90, Math.PI * 2, 14, -Math.PI / 2);
-}
+if (d) start(); else brokenLink($('envTitle'), $('env'));
 
-function brokenLink() {
-  $('envTitle').textContent = 'This card link is incomplete';
-  $('env').remove(); $('hint').textContent = 'Ask whoever sent it to share it again.';
-  $('s-env').classList.add('on', 'active');
-}
-
-function start(d) {
+function start() {
   /* ---------- the facts ---------- */
   const f = { first: d.first, years: String(d.years), yearWord: d.years === 1 ? 'year' : 'years', note: d.note, noteFrom: d.noteFrom };
   f.coverLine = d.years === 1 ? `What a year, ${d.first}!` : `What a ride, ${d.first}!`;
@@ -452,12 +281,11 @@ function start(d) {
   let days = 0, mondays = 0, endDate = '', startMonth = '';
   if (d.since) {
     const [y, m, dd] = d.since.split('-').map(Number), a = Date.UTC(y, m - 1, dd), b = Date.UTC(y + d.years, m - 1, dd);
-    const fmt = (t, o) => new Date(t).toLocaleDateString('en-GB', { timeZone: 'UTC', ...o });
     days = Math.round((b - a) / 864e5);
     const first = (8 - new Date(a).getUTCDay()) % 7;             // days until the first Monday
     mondays = Math.floor((days - 1 - first) / 7) + 1;
-    endDate = fmt(b, { day: 'numeric', month: 'long', year: 'numeric' });
-    startMonth = fmt(a, { month: 'long', year: 'numeric' });
+    endDate = day(b, { day: 'numeric', month: 'long', year: 'numeric' });
+    startMonth = day(a, { month: 'long', year: 'numeric' });
     const mk = 940 * d.years;                                    // one Earth orbit is about 940 million km
     f.kmShort = mk < 1000 ? `${mk} million` : `${(mk / 1000).toFixed(1)} billion`;
     f.km = `${f.kmShort} km`;
@@ -470,47 +298,19 @@ function start(d) {
   }
   if (d.crew.length && startMonth) {
     f.crewLine = `The ${startMonth} crew`;
-    f.crewSub = `${word(d.crew.length + 1).replace(/^./, c => c.toUpperCase())} of you started the same month. Say hi today!`;
+    f.crewSub = `${cap(word(d.crew.length + 1))} of you started the same month. Say hi today!`;
   }
-  document.querySelectorAll('[data-f]').forEach(el => { el.textContent = f[el.dataset.f] || ''; });
   document.title = `Happy work anniversary, ${d.first}`;
-
-  /* a screen with nothing to say is left out */
-  const drop = (id, gone) => { if (gone) $(id).remove(); };
-  drop('s-mon', !d.since); drop('s-sun', !d.since); drop('s-team', !d.after); drop('s-crew', !f.crewLine);
-  drop('s-high', !d.highlights.length); drop('s-title', !d.title); drop('s-note', !d.note);
-  if ($('sig') && !d.noteFrom) $('sig').remove();
-  if (!d.sample) document.querySelectorAll('[data-sample]').forEach(el => el.remove());
+  if (!d.noteFrom) $('sig').remove();
+  dropIf('s-mon', !d.since); dropIf('s-sun', !d.since); dropIf('s-team', !d.after); dropIf('s-crew', !f.crewLine);
+  dropIf('s-high', !d.highlights.length); dropIf('s-title', !d.title); dropIf('s-note', !d.note);
+  fill(f, d.sample);
 
   /* ---------- build the moving parts ---------- */
-  document.querySelectorAll('[data-split]').forEach(el => {
-    const words = el.textContent.trim().split(/\s+/); el.textContent = '';
-    words.forEach((t, n) => {
-      const w = make('span', 'w'); w.style.setProperty('--n', n); w.append(make('span', '', t));
-      el.append(w, n < words.length - 1 ? ' ' : '');
-    });
-  });
+  splitWords(); marquee($('rows'), d.first); decorate(['s-title', 's-cover']);
   let star = '';
   for (let i = 0; i < 32; i++) { const r = i % 2 ? 41 : 49, a = i * Math.PI / 16; star += `${i ? 'L' : 'M'}${(r * Math.cos(a)).toFixed(1)} ${(r * Math.sin(a)).toFixed(1)}`; }
   $('star').setAttribute('d', star + 'Z');
-  for (let i = 0; i < 6; i++) $('rows').append(make('p', '', (d.first + ' ').repeat(Math.max(4, Math.ceil(44 / (d.first.length + 1))) * 2)));
-
-  const SPOTS = [[5, 12, 54], [87, 10, 46], [-9, 37, 64], [95, 43, 60], [2, 79, 42], [91, 78, 54], [27, 87, 38], [56, 91, 44]];
-  const KINDS = ['half', 'ring', 'tri', 'dot', 'bar', 'half', 'ring', 'tri'];
-  document.querySelectorAll('.scene').forEach((s, n) => {
-    if (s.id === 's-title' || s.id === 's-cover') return;
-    const bg = getComputedStyle(s).backgroundColor, deco = make('div', 'deco'); deco.setAttribute('aria-hidden', 'true');
-    const cols = [PAL.pink, PAL.sun, PAL.mint, PAL.purple, PAL.sky].filter(c => {
-      const v = parseInt(c.slice(1), 16); return `rgb(${v >> 16}, ${v >> 8 & 255}, ${v & 255})` !== bg;
-    });
-    SPOTS.forEach(([x, y, size], i) => {
-      if (s.id === 's-env' && i === 4) return;                   // it would sit behind the hint
-      const e = make('i', KINDS[(i + n) % 8]);
-      for (const [k, v] of Object.entries({ x: x + '%', y: y + '%', s: size + 'px', c: cols[(i + n) % cols.length], t: 3 + (i * 7 + n) % 4 + 's' })) e.style.setProperty('--' + k, v);
-      deco.append(e);
-    });
-    s.prepend(deco);
-  });
   if ($('crew')) ['You', ...d.crew].forEach((nm, i) => {
     const e = make('span', 'pop', nm), c = [[PAL.ink, '#fff'], [PAL.sun], [PAL.mint], ['#fff'], [PAL.sky]][i % 5];
     e.style.cssText = `--c:${c[0]};--t:${c[1] || PAL.ink};--r:${[-5, 4, -3, 6, -6][i % 5]}deg;--d:${600 + i * 190}ms`;
@@ -522,212 +322,111 @@ function start(d) {
     b.type = 'button'; b.style.cssText = `--d:${700 + i * 140}ms;--c:${c[0]};--t:${c[1] || PAL.ink}`;
     a.append(make('span', '', `Moment ${i + 1}`), make('i', '', 'Tap me')); z.append(make('b', '', h.e || '⭐'), make('span', '', h.t));
     b.setAttribute('aria-label', `Moment ${i + 1}, tap to turn over`);
-    b.addEventListener('click', ev => {
+    b.addEventListener('click', () => {
       if (b.classList.contains('seen')) return;
-      b.classList.add('seen'); b.setAttribute('aria-label', h.t);
-      const r = b.getBoundingClientRect(); burst(r.left + r.width / 2, r.top + r.height / 2, 26, Math.PI * 2, 9, 0);
-      if (document.querySelectorAll('.flip.seen').length === d.highlights.length) { $('flipSay').textContent = 'All yours. Nicely done.'; later(500, () => party(false)); }
+      b.classList.add('seen'); b.setAttribute('aria-label', h.t); burstAt(b);
+      if (document.querySelectorAll('.flip.seen').length === d.highlights.length) { $('flipSay').textContent = 'All yours. Nicely done.'; st.later(500, () => party(false)); }
     });
     inner.append(a, z); b.append(inner); $('flips').append(b);
   });
 
-  /* ---------- moving between screens ---------- */
-  const scenes = [...document.querySelectorAll('.scene')], ui = $('ui');
-  const bars = scenes.slice(1).map(() => { const i = make('i'), b = make('b'); i.append(b); $('bars').append(i); return b; });
-  let idx = -1, z = 1, run = 0, elapsed = 0, waiting = false, paused = false, held = false, last = 0;
-  const later = (ms, fn) => { const r = run; setTimeout(() => { if (r === run) fn(); }, reduced ? 0 : ms); };
-  function count(el, to, ms, done) {
-    const r = run, t0 = performance.now();
-    if (reduced) { el.textContent = num(to); if (done) done(); return; }
-    (function step(t) {
-      if (r !== run) return;
-      const p = Math.min(1, Math.max(0, (t - t0) / ms)); el.textContent = num(Math.round(to * (1 - Math.pow(1 - p, 3))));
-      if (p < 1) requestAnimationFrame(step); else if (done) done();
-    })(t0);
-  }
-  const enter = {
-    's-env'() { const e = $('env'); e.className = 'env sealed'; $('letter').getAnimations().forEach(a => a.cancel()); $('letter').style.transform = ''; state = 'sealed'; $('hint').textContent = 'Tap the seal to break it'; },
-    's-cover'() { party(true); },
-    's-mon'() {
-      waiting = true; $('monNum').hidden = true; $('opts').hidden = false; $('monAsk').hidden = false; $('monSay').textContent = ''; $('monKick').textContent = 'Quick one first';
-      const low = Math.max(1, Math.round(mondays * 0.6)), hi = Math.round(mondays * 1.45) + 2;
-      $('opts').replaceChildren(...[low, hi, mondays].sort((a, b) => (a * 7 % 5) - (b * 7 % 5) || a - b).map(n => {
-        const b = make('button', 'opt', num(n)); b.type = 'button';
-        b.addEventListener('click', () => {
-          if (n !== mondays) { b.classList.add('no'); b.disabled = true; $('monSay').textContent = n < mondays ? 'Nope, more than that!' : 'Ha, it only feels like that many.'; return; }
-          $('opts').hidden = true; $('monAsk').hidden = true; $('monNum').hidden = false; $('monKick').textContent = 'You got it'; $('monSay').textContent = '';
-          count($('monNum'), mondays, 1100, () => { $('monSay').textContent = 'Mondays. Every single one, conquered.'; party(true); waiting = false; });
-        });
-        return b;
-      }));
+  /* ---------- what each screen does when it appears ---------- */
+  const st = story({
+    enter: {
+      's-env'() { env.className = 'env sealed'; letter.getAnimations().forEach(a => a.cancel()); letter.style.transform = ''; state = 'sealed'; $('hint').textContent = 'Tap the seal to break it'; },
+      's-cover'() { party(true); },
+      's-mon'() {
+        st.waiting = true; $('monNum').hidden = true; $('opts').hidden = false; $('monAsk').hidden = false; $('monSay').textContent = ''; $('monKick').textContent = 'Quick one first';
+        const low = Math.max(1, Math.round(mondays * 0.6)), hi = Math.round(mondays * 1.45) + 2;
+        $('opts').replaceChildren(...[low, hi, mondays].sort((a, b) => (a * 7 % 5) - (b * 7 % 5) || a - b).map(n => {
+          const b = make('button', 'opt', num(n)); b.type = 'button';
+          b.addEventListener('click', () => {
+            if (n !== mondays) { b.classList.add('no'); b.disabled = true; $('monSay').textContent = n < mondays ? 'Nope, more than that!' : 'Ha, it only feels like that many.'; return; }
+            $('opts').hidden = true; $('monAsk').hidden = true; $('monNum').hidden = false; $('monKick').textContent = 'You got it'; $('monSay').textContent = '';
+            st.count($('monNum'), mondays, 1100, () => { $('monSay').textContent = 'Mondays. Every single one, conquered.'; party(true); st.waiting = false; });
+          });
+          return b;
+        }));
+      },
+      's-sun'() { $('dayNum').textContent = '0'; st.later(500, () => st.count($('dayNum'), days, 2900)); },
+      's-team'() {
+        const before = d.teamNow - d.after - 1, box = $('faces'); box.replaceChildren(); $('teamKick').textContent = 'The day you joined';
+        for (let i = 0; i < d.teamNow; i++) {
+          const s = document.createElementNS('http://www.w3.org/2000/svg', 'svg'), u = document.createElementNS('http://www.w3.org/2000/svg', 'use');
+          u.setAttribute('href', '#face'); s.append(u); s.setAttribute('class', 'pop ' + (i === before ? 'me' : i > before ? 'new' : ''));
+          s.style.setProperty('--d', (i < before ? 150 + i * 25 : i === before ? 750 : 1500 + (i - before) * Math.min(70, 1100 / d.after)) + 'ms');
+          if (i === before) st.later(1500, () => s.classList.add('done'));
+          box.append(s);
+        }
+        st.later(1500, () => { $('teamKick').textContent = 'And then…'; });
+        st.later(2700, () => { $('teamKick').textContent = 'Look at you now'; });
+      },
+      's-high'() { document.querySelectorAll('.flip').forEach((b, i) => { b.classList.remove('seen'); b.setAttribute('aria-label', `Moment ${i + 1}, tap to turn over`); }); $('flipSay').textContent = 'Tap each one to turn it over'; },
+      's-title'() {
+        const s = $('s-title'), p = $('reel'); s.classList.remove('won'); st.waiting = true; $('titleSay').textContent = ''; let n = 0;
+        (function roll() {
+          p.textContent = REEL[n % REEL.length]; p.classList.remove('tick'); void p.offsetWidth; p.classList.add('tick'); n++;
+          if (n < 20 && !reduced) st.later(70 + Math.pow(n, 2) * 0.9, roll);
+          else st.later(380, () => { p.textContent = d.title; s.classList.add('won'); $('titleSay').textContent = 'Use it in meetings. You earned it.'; party(true); st.waiting = false; });
+        })();
+      },
+      's-end'() { drawPoster(); party(true); st.later(1300, () => party(true)); }
     },
-    's-sun'() { $('dayNum').textContent = '0'; later(500, () => count($('dayNum'), days, 2900)); },
-    's-team'() {
-      const before = d.teamNow - d.after - 1, box = $('faces'); box.replaceChildren(); $('teamKick').textContent = 'The day you joined';
-      for (let i = 0; i < d.teamNow; i++) {
-        const s = document.createElementNS('http://www.w3.org/2000/svg', 'svg'), u = document.createElementNS('http://www.w3.org/2000/svg', 'use');
-        u.setAttribute('href', '#face'); s.append(u); s.setAttribute('class', 'pop ' + (i === before ? 'me' : i > before ? 'new' : ''));
-        s.style.setProperty('--d', (i < before ? 150 + i * 25 : i === before ? 750 : 1500 + (i - before) * Math.min(70, 1100 / d.after)) + 'ms');
-        if (i === before) later(1500, () => s.classList.add('done'));
-        box.append(s);
-      }
-      later(1500, () => { $('teamKick').textContent = 'And then…'; });
-      later(2700, () => { $('teamKick').textContent = 'Look at you now'; });
-    },
-    's-high'() { document.querySelectorAll('.flip').forEach((b, i) => { b.classList.remove('seen'); b.setAttribute('aria-label', `Moment ${i + 1}, tap to turn over`); }); $('flipSay').textContent = 'Tap each one to turn it over'; },
-    's-title'() {
-      const s = $('s-title'), p = $('reel'); s.classList.remove('won'); waiting = true; $('titleSay').textContent = ''; let n = 0;
-      (function roll() {
-        p.textContent = REEL[n % REEL.length]; p.classList.remove('tick'); void p.offsetWidth; p.classList.add('tick'); n++;
-        if (n < 20 && !reduced) later(70 + Math.pow(n, 2) * 0.9, roll);
-        else later(380, () => { p.textContent = d.title; s.classList.add('won'); $('titleSay').textContent = 'Use it in meetings. You earned it.'; party(true); waiting = false; });
-      })();
-    },
-    's-end'() { drawPoster(); party(true); later(1300, () => party(true)); }
-  };
-  function go(to, x, y) {
-    to = Math.max(0, Math.min(scenes.length - 1, to));
-    if (to === idx) return;
-    const prev = scenes[idx], cur = scenes[to], had = document.activeElement;
-    idx = to; run++; elapsed = 0; waiting = false;
-    scenes.forEach(s => { s.classList.remove('active'); s.inert = s !== cur; if (s !== prev && s !== cur) s.classList.remove('on'); });
-    cur.style.zIndex = ++z; cur.classList.add('on'); void cur.offsetWidth; cur.classList.add('active');
-    const cs = getComputedStyle(cur); ui.style.setProperty('--fg', cs.color); ui.style.setProperty('--bg', cs.backgroundColor);
-    ui.classList.toggle('show', idx > 0); ui.inert = idx === 0;
-    $('next').hidden = idx === scenes.length - 1; $('pause').hidden = idx === scenes.length - 1 || reduced;
-    bars.forEach((b, i) => { b.style.transform = `scaleX(${i < idx - 1 ? 1 : 0})`; });
-    if (!cur.dataset.auto && idx > 0) bars[idx - 1].style.transform = 'scaleX(1)';
-    if (prev && !reduced) {
-      const px = x == null ? innerWidth / 2 : x, py = y == null ? innerHeight / 2 : y, R = Math.hypot(innerWidth, innerHeight), r = run;
-      cur.animate([{ clipPath: `circle(0px at ${px}px ${py}px)` }, { clipPath: `circle(${R}px at ${px}px ${py}px)` }], { duration: 620, easing: 'cubic-bezier(.6,0,.3,1)' })
-        .finished.then(() => { if (r === run) prev.classList.remove('on'); }, () => {});
-    } else if (prev) prev.classList.remove('on');
-    if (enter[cur.id]) enter[cur.id]();
-    if (idx === 1 && had === $('env')) $('next').focus({ preventScroll: true });
-  }
-  function loop(t) {                                             // plays the story forward by itself
-    const dt = Math.min(100, t - last); last = t;
-    const dur = idx > 0 ? Number(scenes[idx].dataset.auto) : 0;
-    if (dur && !waiting && !paused && !held && !reduced && !document.hidden) {
-      elapsed += dt; bars[idx - 1].style.transform = `scaleX(${Math.min(1, elapsed / dur)})`;
-      if (elapsed >= dur) go(idx + 1);
-    }
-    requestAnimationFrame(loop);
-  }
-  requestAnimationFrame(loop);
-  function setPaused(v) {
-    paused = v; $('pause').setAttribute('aria-label', v ? 'Play' : 'Pause');
-    $('pauseIcon').setAttribute('d', v ? 'M4 1l14 9-14 9z' : 'M3 2h5v16H3zM12 2h5v16h-5z');
-  }
-  $('next').addEventListener('click', e => go(idx + 1, e.clientX || undefined, e.clientY || undefined));
-  $('back').addEventListener('click', e => go(idx - 1, e.clientX || undefined, e.clientY || undefined));
-  $('pause').addEventListener('click', () => setPaused(!paused));
-  $('replay').addEventListener('click', () => { setPaused(false); go(0); });
-
-  /* tap to move on, hold to pause */
-  let holdTimer = 0, wasHeld = false;
-  $('stage').addEventListener('pointerdown', () => { wasHeld = false; holdTimer = setTimeout(() => { held = wasHeld = true; }, 250); });
-  ['pointerup', 'pointercancel'].forEach(n => addEventListener(n, () => { clearTimeout(holdTimer); held = false; }));
-  $('stage').addEventListener('click', e => {
-    if (idx < 1 || wasHeld || e.target.closest('button')) return;
-    if (e.clientX < innerWidth * 0.28) return go(idx - 1, e.clientX, e.clientY);
-    if (scenes[idx].id === 's-mon' && waiting) { $('opts').classList.remove('nudge'); void $('opts').offsetWidth; $('opts').classList.add('nudge'); return; }
-    if (idx < scenes.length - 1) go(idx + 1, e.clientX, e.clientY);
-  });
-  addEventListener('keydown', e => {
-    if (idx < 1) return;
-    if (e.key === 'ArrowRight') go(idx + 1);
-    if (e.key === 'ArrowLeft') go(idx - 1);
+    nudge: { 's-mon': () => shake($('opts')) }
   });
 
   /* ---------- the envelope: break the seal, then pull the card out ---------- */
-  const env = $('env'), letter = $('letter');
-  let state = 'sealed', from = 0, pull = 0, moved = false;
-  const H = () => env.offsetHeight, PEEK = 0.34, OUT = 0.82;
-  const place = p => { pull = p; letter.style.transform = `translateY(${-p * H()}px) rotate(${(p - PEEK) * -5}deg)`; };
+  const env = $('env'), letter = $('letter'), PEEK = 0.34, H = () => env.offsetHeight;
+  let state = 'sealed';
+  const at = p => `translateY(${-p * H()}px) rotate(${(p - PEEK) * -5}deg)`;
   function breakSeal() {
+    if (state !== 'sealed') return;
     state = 'opening'; env.classList.remove('sealed'); env.classList.add('open');
     const r = env.getBoundingClientRect(); burst(r.left + r.width / 2, r.top + r.height * 0.6, 34, Math.PI * 2, 9, 0);
-    letter.animate([{ transform: 'none' }, { transform: `translateY(${-PEEK * H()}px)` }], { duration: reduced ? 1 : 620, delay: reduced ? 0 : 260, easing: 'cubic-bezier(.2,1.4,.4,1)' })
-      .finished.then(() => { place(PEEK); state = 'ready'; $('hint').textContent = 'Now grab the card and pull it out ↑'; }, () => {});
+    letter.animate([{ transform: 'none' }, { transform: at(PEEK) }], { duration: reduced ? 1 : 620, delay: reduced ? 0 : 260, easing: 'cubic-bezier(.2,1.4,.4,1)' })
+      .finished.then(() => { letter.style.transform = at(PEEK); state = 'ready'; $('hint').textContent = 'Now grab the card and pull it out ↑'; }, () => {});
   }
   function pullOut() {
     if (state !== 'ready') return;
     state = 'out'; env.classList.add('gone'); $('hint').textContent = '';
     const r = env.getBoundingClientRect(), y = Math.max(90, r.top - r.height * 0.5);
     letter.animate([{ transform: letter.style.transform }, { transform: `translateY(${-1.15 * H()}px) rotate(-7deg) scale(1.08)` }], { duration: reduced ? 1 : 300, easing: 'cubic-bezier(.2,.8,.3,1)', fill: 'forwards' })
-      .finished.then(() => { go(1, r.left + r.width / 2, y); }, () => {});
+      .finished.then(() => st.go(1, r.left + r.width / 2, y), () => {});
   }
-  env.addEventListener('pointerdown', e => {
-    moved = false;
-    if (state !== 'ready') return;
-    from = e.clientY + pull * H(); env.classList.add('drag');
-    try { env.setPointerCapture(e.pointerId); } catch (err) { /* the drag still works without capture */ }
-  });
-  env.addEventListener('pointermove', e => {
-    if (state !== 'ready' || !env.classList.contains('drag')) return;
-    const p = (from - e.clientY) / H();
-    if (Math.abs(p - PEEK) * H() > 6) moved = true;
-    place(Math.max(0.2, p));
-    if (p >= OUT) { env.classList.remove('drag'); pullOut(); }
-  });
-  const letGo = () => {
-    if (!env.classList.contains('drag')) return;
-    env.classList.remove('drag');
-    if (state === 'ready' && moved) {
-      const at = letter.style.transform; place(PEEK);
-      letter.animate([{ transform: at }, { transform: letter.style.transform }], { duration: 420, easing: 'cubic-bezier(.2,1.6,.4,1)' });
+  pullable(env, {
+    ready: () => state === 'ready', dir: -1, size: H, rest: PEEK, min: 0.2, out: 0.82, tap: breakSeal, done: pullOut,
+    place: p => { letter.style.transform = at(p); },
+    almost: p => {
+      letter.style.transform = at(PEEK);
+      letter.animate([{ transform: at(p) }, { transform: at(PEEK) }], { duration: 420, easing: 'cubic-bezier(.2,1.6,.4,1)' });
       $('hint').textContent = 'Almost! Pull a bit higher ↑';
     }
-  };
-  env.addEventListener('pointerup', letGo); env.addEventListener('pointercancel', letGo);
-  env.addEventListener('click', () => { if (state === 'sealed') breakSeal(); else if (state === 'ready' && !moved) pullOut(); });
+  });
 
   /* ---------- the keepsake picture ---------- */
   async function drawPoster() {
-    const c = $('poster'), g = c.getContext('2d'), F = '"Plus Jakarta Sans",system-ui,sans-serif';
-    try { await document.fonts.load(`800 60px ${F}`); } catch (e) { /* falls back to the system font */ }
-    const text = (t, x, y, size, color, align = 'center', max = 920, weight = 800) => {
-      g.textAlign = align; g.fillStyle = color; let s = size;
-      do { g.font = `${weight} ${s}px ${F}`; s -= 2; } while (g.measureText(t).width > max && s > 18);
-      g.fillText(t, x, y);
-    };
-    const box = (x, y, w, h, r, color) => { g.fillStyle = color; g.beginPath(); g.roundRect(x, y, w, h, r); g.fill(); };
-    g.clearRect(0, 0, 1080, 1350); box(0, 0, 1080, 1350, 60, PAL.purple);
-    g.save(); g.beginPath(); g.roundRect(0, 0, 1080, 1350, 60); g.clip();
-    const cols = [PAL.pink, PAL.mint, PAL.sky, PAL.sun, PAL.white];
-    for (let i = 0; i < 46; i++) {                               // the same confetti every time, kept to the top
-      const x = (i * 397) % 1080, y = (i * 211) % 570; if (Math.abs(x - 540) < 285) continue;
-      g.save(); g.translate(x, y); g.rotate(i); g.fillStyle = cols[i % 5];
-      if (i % 3) g.fillRect(-13, -9, 26, 18); else { g.beginPath(); g.arc(0, 0, 12, 0, 7); g.fill(); } g.restore();
-    }
-    g.restore();
+    const c = $('poster'), { g, text, box, start: begin } = await posterKit(c);
+    begin(PAL.purple, 285);
     g.save(); g.translate(540, 330); g.rotate(-0.1); g.fillStyle = PAL.sun; g.beginPath();
     for (let i = 0; i < 32; i++) { const r = i % 2 ? 215 : 258, a = i * Math.PI / 16; g.lineTo(r * Math.cos(a), r * Math.sin(a)); } g.fill();
-    text(String(d.years), 0, 72, 270, PAL.ink, 'center', 330); text(f.yearWord, 0, 142, 62, PAL.ink); g.restore();
+    text(String(d.years), 0, 72, 270, PAL.ink, { max: 330 }); text(f.yearWord, 0, 142, 62, PAL.ink); g.restore();
     text(d.name, 540, 702, 92, '#fff');
-    text(['K-Brands', d.team].filter(Boolean).join(' · '), 540, 758, 38, '#fff', 'center', 900, 700);
+    text(['K-Brands', d.team].filter(Boolean).join(' · '), 540, 758, 38, '#fff', { max: 900, weight: 700 });
     const tiles = [];
     if (days) tiles.push([num(days), 'days'], [num(mondays), 'Mondays conquered'], [f.kmShort, 'km round the sun']);
     if (d.after) tiles.push([String(d.after), 'joined after me']);
     tiles.forEach(([a, b], i) => {
       const wide = tiles.length % 2 && i === tiles.length - 1, x = 70 + (i % 2) * 480, y = 810 + Math.floor(i / 2) * 178, w = wide ? 940 : 460;
-      box(x, y, w, 160, 34, PAL.ink); text(a, x + w / 2, y + 84, 66, PAL.sun, 'center', w - 50); text(b, x + w / 2, y + 130, 32, '#fff', 'center', w - 50, 700);
+      box(x, y, w, 160, 34, PAL.ink); text(a, x + w / 2, y + 84, 66, PAL.sun, { max: w - 50 }); text(b, x + w / 2, y + 130, 32, '#fff', { max: w - 50, weight: 700 });
     });
     const ty = 810 + Math.ceil(tiles.length / 2) * 178;
-    if (d.title) { box(70, ty, 940, 106, 34, PAL.sun); text(d.title, 540, ty + 72, 54, PAL.ink, 'center', 880); }
-    if (endDate) text(`Happy work anniversary · ${endDate}`, 540, 1324, 28, '#fff', 'center', 940, 700);
+    if (d.title) { box(70, ty, 940, 106, 34, PAL.sun); text(d.title, 540, ty + 72, 54, PAL.ink, { max: 880 }); }
+    if (endDate) text(`Happy work anniversary · ${endDate}`, 540, 1324, 28, '#fff', { max: 940, weight: 700 });
     c.setAttribute('aria-label', `${d.name}, ${d.years} ${f.yearWord} at K-Brands. ` + tiles.map(t => t.join(' ')).join(', ') + (d.title ? `. ${d.title}` : ''));
   }
-  $('save').addEventListener('click', () => $('poster').toBlob(b => {
-    const a = make('a'); a.href = URL.createObjectURL(b); a.download = `${d.first.replace(/[^\p{L}\p{N}]+/gu, '-')}-K-Brands-${d.years}-${f.yearWord}.png`;
-    a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 4000); party(false);
-  }, 'image/png'));
-
-  go(0);
+  saveButton($('save'), $('poster'), `${d.first}-K-Brands-${d.years}-${f.yearWord}.png`);
+  st.go(0);
 }
-
-if (DATA) start(DATA); else brokenLink();
 </script>
 </body>
 </html>

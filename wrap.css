@@ -1,0 +1,100 @@
+/* Shared by every celebration card (work anniversary, birthday). Bump ?v= in the pages when this changes. */
+*{box-sizing:border-box;margin:0}
+[hidden]{display:none!important}
+:root{
+  --purple:#8E24FF;--ink:#1B0B3B;--pink:#FF5FA2;--sun:#FFC928;--mint:#22D6A4;--sky:#6C9BFF;--cream:#FFF4E2;
+  --font:"Plus Jakarta Sans",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
+  --pop:cubic-bezier(.2,1.5,.4,1);--out:cubic-bezier(.2,.8,.2,1);
+}
+html,body{height:100%}
+body{font-family:var(--font);color:#fff;background:var(--ink);overflow:hidden;-webkit-font-smoothing:antialiased;
+  -webkit-tap-highlight-color:transparent;user-select:none;-webkit-user-select:none}
+button{font:inherit;color:inherit;border:0;background:none;padding:0;cursor:pointer}
+:focus-visible{outline:4px solid #fff;outline-offset:3px;box-shadow:0 0 0 4px var(--ink)}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+
+/* ---------- scenes: each one fills the screen in its own colour ---------- */
+.scene{position:fixed;inset:0;background:var(--bg);color:var(--fg);visibility:hidden;overflow:hidden;
+  display:grid;place-items:center;padding:72px 26px 104px}
+.scene.on{visibility:visible}
+.in{position:relative;z-index:2;width:100%;max-width:620px;display:flex;flex-direction:column;align-items:center;
+  text-align:center;gap:clamp(10px,2.2vh,20px)}
+.kick{font-weight:800;font-size:clamp(15px,2.1vh,19px);letter-spacing:-.005em}
+h1,h2{font-weight:800;letter-spacing:-.035em;line-height:1.02;text-wrap:balance}
+h1{font-size:clamp(40px,min(11.5vw,8.4vh),78px)}
+h2{font-size:clamp(32px,min(9vw,6.6vh),60px)}
+.sub{font-weight:700;font-size:clamp(17px,2.4vh,22px);line-height:1.4;max-width:30ch;text-wrap:balance}
+.huge{font-weight:800;font-size:clamp(110px,min(44vw,32vh),300px);line-height:.86;letter-spacing:-.065em;
+  font-variant-numeric:tabular-nums}
+
+/* words jump in one after another */
+.w{display:inline-block;overflow:hidden;vertical-align:bottom;padding:.06em .05em .14em;margin:-.06em -.05em -.14em}
+.w > span{display:inline-block;transform:translateY(115%) rotate(8deg)}
+.active .w > span{animation:word .65s var(--out) forwards;animation-delay:calc(var(--n)*80ms + var(--d,200ms))}
+@keyframes word{to{transform:none}}
+.rise{opacity:0;transform:translateY(26px)}
+.active .rise{animation:rise .6s var(--out) forwards;animation-delay:var(--d,200ms)}
+@keyframes rise{to{opacity:1;transform:none}}
+.pop{opacity:0;transform:scale(.2) rotate(-14deg)}
+.active .pop{animation:pop .7s var(--pop) forwards;animation-delay:var(--d,200ms)}
+@keyframes pop{to{opacity:1;transform:rotate(var(--r,0deg))}}
+
+/* cut-paper shapes drifting behind everything */
+.deco{position:absolute;inset:0;z-index:0;pointer-events:none}
+.deco i{position:absolute;left:var(--x);top:var(--y);width:var(--s);height:var(--s);background:var(--c);
+  animation:drift var(--t) ease-in-out infinite alternate}
+.deco .half{border-radius:999px 999px 0 0;height:calc(var(--s)/2)}
+.deco .ring{background:none;border:calc(var(--s)/5) solid var(--c);border-radius:50%}
+.deco .tri{clip-path:polygon(50% 0,100% 100%,0 100%)}
+.deco .dot{border-radius:50%}
+.deco .bar{height:calc(var(--s)/4);border-radius:99px}
+@keyframes drift{from{transform:translate(0,0) rotate(0)}to{transform:translate(14px,-22px) rotate(38deg)}}
+
+/* ---------- pieces more than one card uses ---------- */
+.rows{position:absolute;inset:-4% -10%;z-index:1;display:flex;flex-direction:column;justify-content:space-between;pointer-events:none}
+.rows p{white-space:nowrap;font-weight:800;font-size:15vh;line-height:1;letter-spacing:-.05em;color:transparent;
+  -webkit-text-stroke:2px var(--row,rgba(255,255,255,.2));width:max-content;animation:slide 26s linear infinite}
+.rows p:nth-child(even){animation-direction:reverse}
+@keyframes slide{to{transform:translateX(-50%)}}
+@keyframes spin{to{transform:rotate(360deg)}}
+.hint{min-height:2.8em;display:grid;place-items:center;font-weight:800;font-size:clamp(18px,2.6vh,23px)}
+.crew{display:flex;flex-wrap:wrap;justify-content:center;gap:10px 8px;max-width:520px;margin:1.4vh 0}
+.crew span{padding:.36em .7em .42em;border-radius:16px;font-weight:800;font-size:clamp(25px,min(7.6vw,5vh),42px);letter-spacing:-.03em;
+  background:var(--c);color:var(--t,var(--ink));box-shadow:0 5px 0 rgba(27,11,59,.9)}
+.crew .pop{animation-name:drop!important}
+@keyframes drop{0%{opacity:0;transform:translateY(-60vh) rotate(-30deg)}60%{opacity:1;transform:translateY(0) rotate(var(--r)) scale(1.06,.9)}
+  100%{opacity:1;transform:rotate(var(--r))}}
+.hand{font-family:Caveat,"Segoe Print",cursive;font-weight:700;font-size:clamp(30px,min(8.6vw,5.4vh),46px);line-height:1.16;text-align:left;
+  text-wrap:pretty;width:100%}
+.hand .w{overflow:visible;padding:0;margin:0}
+.hand .w > span{transform:none;opacity:0}
+.active .hand .w > span{animation:rise .3s ease forwards;animation-delay:calc(var(--n)*95ms + 500ms)}
+.sig{align-self:flex-end;font-weight:800;font-size:19px}
+#poster{display:block;width:min(72vw,calc(58vh*.8));aspect-ratio:4/5;border-radius:22px;box-shadow:0 12px 0 rgba(27,11,59,.95)}
+.acts{display:flex;flex-wrap:wrap;gap:10px;justify-content:center;margin-top:1vh}
+.btn{font-weight:800;font-size:16px;border-radius:999px;padding:15px 24px;background:var(--ink);color:#fff;transition:transform .2s var(--pop)}
+.btn:hover{transform:scale(1.05)}
+.btn.line{background:transparent;color:var(--ink);box-shadow:inset 0 0 0 3px var(--ink)}
+.sample{font-weight:700;font-size:13px;padding:5px 11px;border-radius:99px;background:var(--ink);color:#fff}
+/* ---------- controls ---------- */
+#ui{position:fixed;inset:0;z-index:9000;pointer-events:none;color:var(--fg,#fff);opacity:0;visibility:hidden;transition:color .3s .2s,opacity .3s}
+#ui.show{opacity:1;visibility:visible}
+#ui button{pointer-events:auto}
+.bars{position:absolute;top:max(14px,env(safe-area-inset-top));left:18px;right:64px;height:32px;display:flex;gap:5px;align-items:center}
+.bars i{flex:1;height:5px;border-radius:9px;overflow:hidden;position:relative}
+.bars i::before{content:"";position:absolute;inset:0;background:currentColor;opacity:.25}
+.bars b{position:absolute;inset:0;background:currentColor;border-radius:9px;transform:scaleX(0);transform-origin:left}
+#pause{position:absolute;top:max(8px,calc(env(safe-area-inset-top) - 6px));right:10px;width:44px;height:44px;display:grid;place-items:center}
+#pause svg{width:20px;height:20px;fill:currentColor}
+.nav{position:absolute;left:22px;right:22px;bottom:max(24px,env(safe-area-inset-bottom));display:flex;justify-content:space-between;align-items:center}
+#back{width:50px;height:50px;border-radius:50%;font-size:22px;font-weight:800;box-shadow:inset 0 0 0 3px currentColor}
+#next{font-weight:800;font-size:17px;border-radius:99px;padding:14px 28px;background:var(--fg);color:var(--bg)}
+#confetti{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:9500}
+
+@media (max-height:700px){#poster{width:min(72vw,calc(49vh*.8))}.deco i{scale:.62}main #s-end{padding:58px 20px 84px}}
+@media (max-height:620px){.scene{padding-top:56px;padding-bottom:84px}}
+@media (prefers-reduced-motion:reduce){
+  *,*::before,*::after{animation:none!important;transition:none!important}
+  .rise,.pop,.w > span,.hand .w > span{opacity:1!important;transform:none!important}
+  .lap{stroke-dashoffset:0}
+}
