@@ -27,16 +27,28 @@ function readLink() {
     return JSON.parse(new TextDecoder().decode(Uint8Array.from(bin, c => c.charCodeAt(0))));
   } catch (e) { return null; }
 }
-/* No link data: the made-up sample. Link data that cannot be read: null, and
-   the page says so. Never one person's card shown to someone else. */
+/* Once read, the long code after '#d=' is swapped for the person's first name, so
+   the address bar looks tidy. The card stays in this tab only, for a refresh.
+   No link data: the made-up sample. Link data that cannot be read, or a tidy
+   address opened elsewhere: null, and the page says so. Never one person's card
+   shown to someone else. */
+const tidy = raw => '#' + str(raw.first || raw.name, 24).split(' ')[0].toLowerCase().replace(/[^\p{L}\p{N}]+/gu, '-');
+addEventListener('hashchange', () => { if (location.hash.startsWith('#d=')) location.reload(); });   // another card opened in this same tab
 export function loadCard(clean, sample) {
-  const safe = raw => (raw && typeof raw === 'object' && str(raw.name, 80) ? clean(raw) : null);
-  return safe(readLink()) || (/[#&]d=/.test(location.hash) ? null : safe(sample));
+  const safe = raw => (raw && typeof raw === 'object' && str(raw.name, 80) ? clean(raw) : null), key = 'card:' + location.pathname, raw = readLink();
+  if (raw) {
+    const card = safe(raw);
+    if (card) try { sessionStorage.setItem(key, JSON.stringify(raw)); history.replaceState(null, '', tidy(raw)); } catch (e) { /* no storage: keep the long address, it still works */ }
+    return card;
+  }
+  if (location.hash.length < 2) return safe(sample);
+  try { const kept = JSON.parse(sessionStorage.getItem(key)); if (kept && tidy(kept) === decodeURIComponent(location.hash)) return safe(kept); } catch (e) { /* nothing kept */ }
+  return null;
 }
 export const who = raw => ({ name: str(raw.name, 80), first: str(raw.first, 24) || str(raw.name, 80).split(' ')[0].slice(0, 24), team: str(raw.team, 60), sample: raw.sample === true });
 export function brokenLink(title, opener) {
-  title.textContent = 'This card link is incomplete'; opener.remove();
-  $('hint').textContent = 'Ask whoever sent it to share it again.';
+  title.textContent = 'This card opens from its button'; opener.remove();
+  $('hint').textContent = 'Go back to the message you got and tap "Open your card".';
   document.querySelector('.scene').classList.add('on', 'active');
 }
 
@@ -99,20 +111,50 @@ export function splitWords() {
     });
   });
 }
-/* A longer handwritten letter: one paragraph per line, sized down until it fits the screen. */
+/* The CEO's letter: a feather pen writes it word by word, signs it, and the seal
+   lands. Sized down until it fits the screen. play() starts it, finish() skips to the end. */
 export function writeLetter(box, text) {
-  let n = 0;
-  text.split(/\n+/).filter(t => t.trim()).forEach(t => {
-    const p = make('p', 'hand');
-    t.trim().split(/\s+/).forEach((word, i, all) => { const w = make('span', 'w'); w.style.setProperty('--n', n++); w.append(make('span', '', word)); p.append(w, i < all.length - 1 ? ' ' : ''); });
+  const head = box.closest('.letterhead'), sign = head.querySelector('.signature'), quill = head.querySelector('.quill'), parts = [];
+  const lines = text.split(/\n+/).filter(t => t.trim());
+  lines.forEach((t, k) => {
+    const p = make('p', 'hand'), all = t.trim().split(/\s+/);
+    all.forEach((word, i) => {
+      const w = make('span', 'w'), s = make('span', '', word); w.append(s); p.append(w, i < all.length - 1 ? ' ' : '');
+      const ms = 24 + word.length * 13; parts.push({ el: s, ms, rest: i === all.length - 1 ? 260 : /[.!?:,]$/.test(word) ? 90 : 0 });
+    });
     box.append(p);
   });
+  parts.push({ el: sign, ms: 1250, rest: 0 });
   const scene = box.closest('.scene'), inner = box.closest('.in'), fit = () => {
-    const cs = getComputedStyle(scene), room = scene.clientHeight - parseFloat(cs.paddingTop) - parseFloat(cs.paddingBottom) - 22; box.style.maxHeight = ''; box.classList.remove('long');
+    const cs = getComputedStyle(scene), room = scene.clientHeight - parseFloat(cs.paddingTop) - parseFloat(cs.paddingBottom) - 26; box.style.maxHeight = ''; box.classList.remove('long');
     for (let s = 34; s >= 18; s--) { box.style.setProperty('--ls', s + 'px'); if (inner.scrollHeight <= room) return; }
     box.classList.add('long'); box.style.maxHeight = Math.max(120, box.offsetHeight - (inner.scrollHeight - room)) + 'px';      // still too long for a tiny screen: it scrolls
   };
   fit(); document.fonts.ready.then(fit); addEventListener('resize', fit);
+  const reveal = (el, k) => { el.style.clipPath = k >= 1 ? 'none' : `inset(-40% ${100 - k * 100}% -40% ${k ? '-20%' : '100%'})`; };
+  let raf = 0, after = null, at = [0, 0];
+  const stop = () => { cancelAnimationFrame(raf); raf = 0; };
+  const finish = () => {
+    if (!after) return; stop(); parts.forEach(p => reveal(p.el, 1)); head.classList.remove('writing'); head.classList.add('signed');
+    if (!reduced) quill.animate([{ opacity: 1, transform: `translate(${at[0]}px,${at[1]}px)` }, { opacity: 1, transform: `translate(${at[0] + 26}px,${at[1] - 34}px) rotate(14deg)`, offset: 0.35 }, { opacity: 0, transform: `translate(${at[0] + 190}px,${at[1] - 300}px) rotate(64deg)` }], { duration: 900, easing: 'cubic-bezier(.5,0,.7,.4)' });
+    const f = after; after = null; f();
+  };
+  const play = done => {
+    stop(); head.classList.remove('signed', 'writing'); parts.forEach(p => reveal(p.el, 0)); box.scrollTop = 0; after = done || (() => {}); if (reduced) return finish();
+    let n = 0, t = -850, last = performance.now();
+    const step = now => {
+      t += Math.min(60, now - last); last = now; if (t > -250) head.classList.add('writing');
+      while (n < parts.length && t >= parts[n].ms + parts[n].rest) { reveal(parts[n].el, 1); t -= parts[n].ms + parts[n].rest; n++; }
+      if (n >= parts.length) return finish();
+      const p = parts[n], k = Math.max(0, Math.min(1, t / p.ms)), el = p.el, inBox = el !== sign; if (t > 0) reveal(el, Math.max(0.01, k));
+      if (inBox && el.offsetTop + el.offsetHeight - box.offsetTop - box.scrollTop > box.clientHeight - 28) box.scrollTop += 3;
+      const lift = t > p.ms ? 5 : 0, wave = Math.sin(now / 38) * el.offsetHeight * (inBox ? 0.1 : 0.16);
+      at = [el.offsetLeft + el.offsetWidth * k, el.offsetTop - (inBox ? box.scrollTop : 0) + el.offsetHeight * (inBox ? 0.7 : 0.66) + wave - lift];
+      quill.style.transform = `translate(${at[0]}px,${at[1]}px) rotate(${Math.sin(now / 130) * 4}deg)`; raf = requestAnimationFrame(step);
+    };
+    raf = requestAnimationFrame(step);
+  };
+  return { play, finish, stop };
 }
 export function marquee(box, text) {
   for (let i = 0; i < 6; i++) box.append(make('p', '', (text + ' ').repeat(Math.max(4, Math.ceil(44 / (text.length + 1))) * 2)));

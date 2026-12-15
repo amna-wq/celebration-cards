@@ -9,8 +9,8 @@
 <title>A card for you · K-Brands</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Caveat:wght@700&family=Plus+Jakarta+Sans:wght@500;700;800&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="../wrap.css?v=3">
+<link href="https://fonts.googleapis.com/css2?family=Caveat:wght@700&family=Great+Vibes&family=Plus+Jakarta+Sans:wght@500;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../wrap.css?v=4">
 <style>
 /* ---------- 0. the present ---------- */
 #s-gift{--bg:var(--pink);--fg:var(--ink)}
@@ -39,6 +39,7 @@
 
 /* ---------- 2. candles ---------- */
 #s-cake{--bg:var(--ink);--fg:#fff}
+#s-cake h2{font-size:clamp(29px,min(7.6vw,5.2vh),50px)}
 .cake{position:relative;width:min(340px,80vw,46vh);touch-action:none;cursor:pointer;margin-top:1vh}
 .cake svg{position:relative;display:block;width:100%;height:auto;overflow:visible}
 .cake::before{content:"";position:absolute;left:50%;top:18%;width:230%;aspect-ratio:1;transform:translate(-50%,-50%);border-radius:50%;
@@ -50,7 +51,7 @@
 .flame.out + .smoke{animation:puff 1.3s ease-out}
 @keyframes puff{0%{opacity:.9;transform:none}100%{opacity:0;transform:translate(8px,-46px)}}
 .quiet{font-weight:700;font-size:16px;padding:12px 18px;border-radius:99px;box-shadow:inset 0 0 0 2px currentColor}
-.cakefoot{min-height:52px;display:grid;place-items:center}
+.cakefoot{position:relative;z-index:3;min-height:52px;display:grid;place-items:center}
 
 /* ---------- 3. balloons ---------- */
 #s-pop{--bg:var(--sky);--fg:var(--ink)}
@@ -61,7 +62,27 @@
 .balloon::before{content:"";position:absolute;left:20%;top:15%;width:17%;height:22%;border-radius:50%;background:#fff;opacity:.55;transform:rotate(28deg)}
 .balloon::after{content:"";position:absolute;left:50%;top:98%;width:14px;height:11px;margin-left:-7px;background:var(--c);clip-path:polygon(50% 0,100% 100%,0 100%)}
 @keyframes bob{from{transform:translateY(5px) rotate(-3deg)}to{transform:translateY(-9px) rotate(3deg)}}
-.wishword{white-space:pre;background:#fff;border-radius:16px;padding:.5em .6em .58em;font-weight:800;font-size:clamp(18px,min(5vw,3vh),25px);line-height:1.06;letter-spacing:-.03em;animation:pop .5s var(--pop) forwards}
+.balloons{position:relative}
+.slot{width:clamp(128px,min(38vw,23vh),190px)}
+.slot .balloon{width:82%;animation:drift var(--bt) ease-in-out infinite alternate;font-size:clamp(30px,5vh,44px);display:grid;place-items:center}
+.slot .balloon.dodge{translate:var(--dx) -16px;transition:translate .22s var(--pop)}
+@keyframes drift{0%{transform:translate(-13px,12px) rotate(-5deg)}50%{transform:translate(12px,-4px) rotate(3deg)}100%{transform:translate(-6px,-18px) rotate(5deg)}}
+.luck{background:#fff;border-radius:18px;padding:.7em .7em .8em;font-weight:800;font-size:clamp(16px,min(4.4vw,2.5vh),21px);line-height:1.14;letter-spacing:-.02em;text-align:center;text-wrap:balance;animation:pop .5s var(--pop) forwards;box-shadow:0 5px 0 rgba(27,11,59,.9)}
+.luck i{display:block;font-style:normal;font-size:1.7em;line-height:1.15}
+.balloons.boom .luck{animation:flyoff .5s cubic-bezier(.5,0,.9,.4) forwards}
+@keyframes flyoff{to{opacity:0;transform:scale(.2) rotate(30deg)}}
+.mega,.best{position:absolute;inset:0;display:grid;place-items:center;z-index:3}
+.megaball{position:relative;width:min(46vw,27vh,230px);aspect-ratio:5/6;border-radius:50% 50% 50% 50%/46% 46% 54% 54%;background:var(--sun);color:var(--ink);font-weight:800;font-size:clamp(26px,4.4vh,40px);letter-spacing:-.03em;display:grid;place-items:center;
+  scale:var(--big,.8);transition:scale .25s var(--pop);animation:rise-up .8s var(--out);filter:drop-shadow(0 8px 0 rgba(27,11,59,.9))}
+.megaball::before{content:"";position:absolute;left:20%;top:15%;width:16%;height:21%;border-radius:50%;background:#fff;opacity:.6;transform:rotate(28deg)}
+.megaball::after{content:"";position:absolute;left:50%;top:98%;width:20px;height:15px;margin-left:-10px;background:var(--sun);clip-path:polygon(50% 0,100% 100%,0 100%)}
+.megaball.puff{animation:puffy .28s}
+@keyframes rise-up{from{transform:translateY(70vh)}to{transform:none}}
+@keyframes puffy{30%{transform:scale(1.08,.94) rotate(-3deg)}65%{transform:scale(.95,1.07) rotate(3deg)}}
+.best strong{position:relative;z-index:2;max-width:8ch;font-size:clamp(50px,min(16vw,11vh),112px);line-height:.92;letter-spacing:-.05em;text-align:center;animation:pop .7s var(--pop) forwards;--r:-4deg}
+#s-pop:has(.best) h2{opacity:0;transition:opacity .25s}
+.rays{position:absolute;left:50%;top:50%;width:240vmax;height:240vmax;margin:-120vmax;background:repeating-conic-gradient(rgba(255,255,255,.26) 0 10deg,transparent 10deg 20deg);-webkit-mask:radial-gradient(closest-side,#000 10%,transparent 62%);mask:radial-gradient(closest-side,#000 10%,transparent 62%);animation:turn 40s linear infinite;pointer-events:none}
+@keyframes turn{to{transform:rotate(1turn)}}
 .balloons.nudge .balloon{animation:shake .4s}
 @keyframes shake{25%{transform:translateX(-9px) rotate(-5deg)}50%{transform:translateX(9px) rotate(5deg)}75%{transform:translateX(-5px)}}
 
@@ -116,13 +137,20 @@
 .btn.sunny{background:var(--sun);color:var(--ink)}
 .btn.white{background:#fff;color:var(--ink)}
 
-/* ---------- 7. the team notice ---------- */
+/* ---------- 7. the official notice ---------- */
 #s-team{--bg:var(--pink);--fg:var(--ink)}
 .notice{position:relative;width:min(470px,100%);background:#fff;border-radius:22px;box-shadow:0 9px 0 var(--ink);padding:24px 20px 26px;text-align:left;--r:-1.5deg}
 .notice::before{content:"";position:absolute;left:50%;top:-13px;width:26px;height:26px;margin-left:-13px;border-radius:50%;background:var(--purple);box-shadow:inset -4px -4px 0 #5E10C4}
 .notice ol{list-style:none;padding:0;display:grid;gap:14px;counter-reset:r}
 .notice li{display:grid;grid-template-columns:36px 1fr;gap:12px;align-items:center;font-weight:700;font-size:clamp(16px,min(4.4vw,2.5vh),20px);line-height:1.28;counter-increment:r}
 .notice li::before{content:counter(r);width:36px;height:36px;border-radius:50%;background:var(--ink);color:#fff;display:grid;place-items:center;font-weight:800;font-size:17px}
+
+.signline{margin-top:16px;border-top:3px dotted rgba(27,11,59,.3);padding-top:6px;min-height:74px}
+.signline .signature{display:block;clip-path:inset(-40% 100% -40% 0);font-size:clamp(36px,5.4vh,48px)}
+.signline small{font-weight:700;font-size:13px}
+.notice.signed .signature{transition:clip-path .9s ease-in-out;clip-path:inset(-40% -10% -40% 0)}
+.approved{position:absolute;right:14px;bottom:12px;font-weight:800;font-size:17px;line-height:1.05;text-align:center;padding:.6em .8em .7em;border-radius:12px;color:var(--pink);box-shadow:inset 0 0 0 4px var(--pink);background:#fff;opacity:0}
+.notice.signed .approved{animation:slam .4s cubic-bezier(.5,0,.8,.4) .75s forwards}
 
 /* ---------- 8. wishes ---------- */
 #s-wish{--bg:var(--cream);--fg:var(--ink)}
@@ -132,7 +160,25 @@
 .notes p{font-family:Caveat,"Segoe Print",cursive;font-weight:700;font-size:clamp(21px,min(6vw,3.4vh),28px);line-height:1.08}
 .notes cite{font-style:normal;font-weight:800;font-size:14px}
 
+.notes.solo blockquote{max-width:430px;padding:26px 24px 22px;gap:18px}
+.notes.solo p{font-size:clamp(28px,min(7.6vw,4.4vh),38px);line-height:1.12}
+.notes.solo cite{font-size:17px}
+
+/* ---------- 9. the finale ---------- */
 #s-end{--bg:var(--sky);--fg:var(--ink);padding-bottom:28px}
+#s-end #poster{width:min(66vw,calc(52vh*.8))}
+#s-end.active #poster{animation:spin-in 1s var(--out) .3s both}
+@keyframes spin-in{from{opacity:0;transform:perspective(900px) rotateY(540deg) scale(.2)}to{opacity:1;transform:perspective(900px) rotateY(0) rotate(-2deg)}}
+#s-end.party{animation:glow 9s linear infinite}
+@keyframes glow{0%,100%{background-color:#6C9BFF}25%{background-color:#FF5FA2}50%{background-color:#FFC928}75%{background-color:#22D6A4}}
+#s-end.party.active #poster{opacity:1;animation:boogie .44s ease-in-out infinite alternate}
+@keyframes boogie{from{transform:rotate(-5deg) translateY(3px)}to{transform:rotate(5deg) translateY(-9px)}}
+#s-end.party h2 .w{animation:hop .44s ease-in-out infinite alternate;animation-delay:calc(var(--n)*-110ms);overflow:visible}
+@keyframes hop{to{transform:translateY(-9px)}}
+.rain{position:absolute;inset:0;z-index:1;pointer-events:none;overflow:hidden}
+.rain i{position:absolute;left:var(--x);top:-12%;font-style:normal;font-size:var(--s);animation:fall var(--t) linear var(--d) infinite}
+@keyframes fall{to{transform:translateY(125vh) rotate(var(--r))}}
+@media (max-height:700px){#s-end #poster{width:min(58vw,calc(40vh*.8))}#s-team .notice{padding-top:20px;padding-bottom:12px;font-size:15px}#s-team .sub{font-size:15px}#s-team .signline{margin-top:8px;min-height:60px}#s-team .cakefoot{margin-top:.6vh!important}}
 </style>
 </head>
 <body>
@@ -173,7 +219,7 @@
 
   <section class="scene" id="s-cake" data-auto="3600">
     <div class="in">
-      <h2 data-split id="cakeAsk">Make a wish</h2>
+      <h2 data-split id="cakeAsk">Here's to another year of laughter and celebrations</h2>
       <p class="sub rise" style="--d:500ms" id="cakeSay" aria-live="polite"></p>
       <div class="cake" id="cake" data-grab>
         <svg viewBox="0 0 300 250" id="cakeArt" aria-hidden="true">
@@ -191,9 +237,9 @@
     </div>
   </section>
 
-  <section class="scene" id="s-pop" data-auto="3200">
+  <section class="scene" id="s-pop" data-auto="4200">
     <div class="in">
-      <h2 data-split>Pop your wishes for the year</h2>
+      <h2 data-split>What's your year bringing?</h2>
       <p class="sub rise" style="--d:500ms" id="popSay" aria-live="polite"></p>
       <div class="balloons" id="balloons"></div>
     </div>
@@ -209,18 +255,18 @@
 
   <section class="scene" id="s-pass">
     <div class="in">
-      <h2 id="passAsk">Pick your birthday pass</h2>
+      <h2 id="passAsk">Pick your birthday game</h2>
       <div class="passbox">
         <div class="picks" id="picks"></div>
         <div class="ticket" id="ticket" data-grab hidden>
-          <div class="tk-top"><span>Birthday pass</span><span data-f="passNo"></span></div>
+          <div class="tk-top"><span>Birthday game</span><span data-f="passNo"></span></div>
           <div class="win"><div id="passText"><strong id="passName"></strong><p id="passRule"></p></div><canvas id="foil" aria-hidden="true"></canvas></div>
           <div class="tk-foot"><span data-f="name"></span></div>
-          <span class="stamp" aria-hidden="true">Activated</span>
+          <span class="stamp" aria-hidden="true">Yours!</span>
         </div>
       </div>
       <p class="sub" id="passSay" aria-live="polite" style="min-height:1.5em"></p>
-      <div class="cakefoot"><button class="quiet" id="reveal" type="button">Reveal it for me</button><button class="btn white" id="use" type="button">Use it now</button></div>
+      <div class="cakefoot"><button class="quiet" id="reveal" type="button">Reveal it for me</button><button class="btn white" id="use" type="button">Play now</button></div>
     </div>
   </section>
 
@@ -229,16 +275,17 @@
     <span class="tapme" id="showHint" aria-hidden="true" hidden>👆</span>
     <div class="in hud">
       <div><h2 id="showTitle" aria-live="polite"></h2><p class="sub" id="showSay" aria-live="polite"></p><div class="meter"><i id="showMeter"></i></div></div>
-      <div class="hudbtns"><button class="btn sunny" id="showMain" type="button"></button><button class="btn white" id="showCopy" type="button">Copy for the team chat</button></div>
+      <div class="hudbtns"><button class="btn sunny" id="showMain" type="button"></button><button class="btn white" id="showNext" type="button">Try another game</button></div>
     </div>
   </section>
 
-  <section class="scene" id="s-team">
+  <section class="scene" id="s-team" data-auto="3000">
     <div class="in">
       <h2 data-split>Official notice</h2>
       <p class="sub rise" style="--d:350ms" id="ruleSay" aria-live="polite"></p>
-      <div class="notice pop" style="--d:550ms"><ol id="rules"></ol></div>
-      <div class="cakefoot rise" style="--d:1900ms;margin-top:1.6vh"><button class="btn" id="copyRules" type="button">Copy for the team chat</button></div>
+      <div class="notice pop" id="notice" style="--d:550ms"><ol id="rules"></ol>
+        <p class="signline"><span class="signature" id="signName"></span><small>Signed, the birthday person</small></p><span class="approved" aria-hidden="true">Approved<br>by cake</span></div>
+      <div class="cakefoot rise" style="--d:2300ms;margin-top:1.6vh"><button class="btn" id="signIt" type="button">I promise ✍️</button></div>
     </div>
   </section>
 
@@ -253,19 +300,23 @@
   <section class="scene" id="s-ceo">
     <div class="in">
       <h2 data-split>A note from the CEO</h2>
-      <div class="letterhead pop" style="--d:450ms">
+      <div class="letterhead pop" style="--d:250ms">
         <div class="letter" id="letterBody"></div>
-        <p class="sig"><span data-f="ceoFrom"></span><small>CEO, K-Brands</small></p>
+        <p class="sig"><span class="signature" data-f="ceoFrom"></span><svg class="flourish" viewBox="0 0 150 14" aria-hidden="true"><path d="M4 9C34 1 62 13 88 7S132 3 146 8"/></svg><small>CEO, K-Brands</small></p>
+        <svg class="quill" viewBox="0 0 74 98" aria-hidden="true"><path d="M3 95 14 76 20 80Z" fill="#1B0B3B"/><path d="M14 78C6 46 28 12 70 2 74 36 56 72 22 84Z" fill="#8E24FF"/><path d="M14 78C18 48 38 20 70 2 50 26 32 52 18 81Z" fill="#B777FF"/>
+          <path d="M24 46l10 4M31 34l11 4M40 23l11 3M30 66l-6-8M42 56l-7-9M53 42l-7-8" stroke="#5E10C4" stroke-width="2.4" stroke-linecap="round" fill="none"/><path d="M4 94C16 64 36 30 68 4" stroke="#FFC928" stroke-width="3" stroke-linecap="round" fill="none"/></svg>
         <span class="wax" aria-hidden="true">K</span>
       </div>
     </div>
   </section>
 
   <section class="scene" id="s-end">
+    <span class="rays" aria-hidden="true"></span><div class="rain" id="rain" aria-hidden="true"></div>
     <div class="in">
-      <h2 data-split>Now go get some cake</h2>
+      <h2 data-split>Another year, same legend</h2>
       <canvas id="poster" class="pop" width="1080" height="1350" style="--d:500ms;--r:-2deg" role="img"></canvas>
       <div class="acts rise" style="--d:1100ms">
+        <button class="btn sunny" id="disco" type="button">Party mode 🎶</button>
         <button class="btn" id="save" type="button">Save my card</button>
         <button class="btn line" id="replay" type="button">Play it again</button>
       </div>
@@ -284,26 +335,21 @@
 /* Birthday card. The engine, and how a link carries a person, is in wrap.js.
    Never an age or a birth year: only the day and month are ever shown. */
 import { $, PAL, make, word, cap, str, list, isDate, day, reduced, loadCard, who, brokenLink, burst, burstAt, party, fill, dropIf, splitWords,
-  writeLetter, marquee, decorate, pullable, story, shake, posterKit, saveButton } from '../wrap.js?v=3';
-import { SHOWS, runShow } from './show.js?v=3';
+  writeLetter, marquee, decorate, pullable, story, shake, posterKit, saveButton } from '../wrap.js?v=4';
+import { SHOWS, runShow } from './show.js?v=4';
 
 const SAMPLE = { name: 'Sam Sample', first: 'Sam', team: 'Creative', date: '2026-06-15', club: ['Robin', 'Alex'],
   wishes: [{ t: 'A wish from a teammate goes here.', f: 'Robin' }, { t: 'And another one here.', f: 'Alex' }], ceo: { t: "The CEO's wish goes here.", f: 'The CEO' }, sample: true };
-const WISHES = ['Five-star\nreviews', 'Better\ncoffee', 'Shorter\nMondays', 'Fast\nWi-Fi', 'More\ncake'];
-/* Today's rules for the person's own team, named as in Sage HR ({n} = first name).
-   Harmless fun only: nothing here promises time off, money or a manager's favour. */
-const RULES = {
-  'Creative': ['Nobody says "make the logo bigger".', "Everyone sends one emoji in {n}'s favourite colour.", 'Any file may be called final_final_v9.'],
-  'Finance': ["Nobody counts {n}'s slices of cake.", '{n} scores every joke out of 10. The numbers are final.', 'One slice may be rounded up to two.'],
-  'Supply Chain': ["{n}'s cake ships first. No customs.", 'One snack is declared out of stock. We all mourn it.', '{n} gets live updates on the cake all day.'],
-  'Product & Brand': ['{n} wins the Buy Box in one friendly debate.', 'Every birthday wish comes with a star rating.', '{n} is the best seller in the category "Today".'],
-  'Business Operations': ['{n} picks the emoji of the day. Everyone uses it once.', 'Anything odd {n} does today is a feature, not a bug.', 'One friendly message gets answered with only a GIF.'],
-  'Management': ['One completely useless idea gets approved.', '{n} explains the day in five emojis. The team guesses.', '{n} tells one terrible joke. Laughing is policy.']
-};
+/* What the year brings: four of these, a new mix every time. Silly and harmless:
+   nothing here promises time off, money or a manager's favour. */
+const LUCK = [['🍕', 'The last slice is always yours'], ['🎶', 'Your song comes on at the right time'], ['😂', 'Your jokes land. Even that one.'], ['🚦', 'Green lights the whole way home'], ['🔋', 'Your phone stays on 100%'],
+  ['📸', 'You look great in every photo'], ['☕', 'The perfect cup, every single morning'], ['🧦', 'No sock goes missing'], ['🍟', 'Extra fries at the bottom of the bag'], ['✈️', 'A trip you keep talking about'], ['🌤️', 'Sunshine on your day off'], ['🛋️', 'Naps that actually work']];
+/* The official notice: for the person, from the Birthday Department. */
+const RULES = ['Take care of yourself. You come first.', 'Enjoy your work, and laugh out loud once a day.', 'Birthday cake has no calories. We asked the cake.'];
 
 const d = loadCard(raw => ({
   ...who(raw), date: isDate(raw.date) ? raw.date : '', ceo: str(raw.ceo && raw.ceo.t, 700), ceoFrom: str(raw.ceo && raw.ceo.f, 40), club: list(raw.club, 7).map(n => str(n, 18)).filter(Boolean),
-  wishes: list(raw.wishes, 4).map(w => ({ t: str(w && w.t, 110), f: str(w && w.f, 30) })).filter(w => w.t)
+  wishes: list(raw.wishes, 4).map(w => ({ t: str(w && w.t, 240), f: str(w && w.f, 30) })).filter(w => w.t)
 }), SAMPLE);
 
 if (d) start(); else brokenLink($('giftTitle'), $('gift'));
@@ -311,16 +357,15 @@ if (d) start(); else brokenLink($('giftTitle'), $('gift'));
 function start() {
   const when = d.date ? Date.parse(d.date) : 0, month = when ? day(when, { month: 'long' }) : '', dayMonth = when ? day(when, { day: 'numeric', month: 'long' }) : '';
   const f = { first: d.first, name: d.name, ceoFrom: d.ceoFrom, passNo: when ? 'No. ' + d.date.slice(8) + d.date.slice(5, 7) : '' };
-  let pass = SHOWS[0], result = '', stopShow = null;              // result: what they did with the pass, for the picture
-  const rules = (RULES[d.team] || []).map(t => t.replaceAll('{n}', d.first));
+  let pass = SHOWS[0], stopShow = null; const results = {};       // results: what they did in each game, for the picture
   if (d.club.length && month) {
     f.clubLine = `The ${month} birthday club`;
     f.clubSub = `${cap(word(d.club.length + 1))} of you share the month. That's a lot of cake.`;
   }
   document.title = `Happy birthday, ${d.first}!`;
-  dropIf('s-club', !f.clubLine); dropIf('s-wish', !d.wishes.length); dropIf('s-ceo', !d.ceo); dropIf('s-team', !rules.length); dropIf('s-show', reduced);   // the shows are all movement
+  dropIf('s-club', !f.clubLine); dropIf('s-wish', !d.wishes.length); dropIf('s-ceo', !d.ceo); dropIf('s-show', reduced);   // the shows are all movement
   fill(f, d.sample);
-  if (d.ceo) writeLetter($('letterBody'), d.ceo);
+  const pen = d.ceo ? writeLetter($('letterBody'), d.ceo) : null;
   splitWords(); marquee($('rows'), 'Happy birthday'); decorate(['s-cover', 's-show']);
 
   [[4, 15, PAL.pink], [17, 10, PAL.mint], [31, 8, PAL.sky], [64, 9, PAL.purple], [78, 13, PAL.pink], [90, 11, PAL.sky]].forEach(([x, s, c], i) => {
@@ -337,6 +382,7 @@ function start() {
     q.style.cssText = `--c:${c[0]};--t:${c[1] || PAL.ink};--r:${[-2.5, 2, 1.5, -2][i]}deg;--d:${500 + i * 450}ms`;
     q.append(make('p', '', w.t)); if (w.f) q.append(make('cite', '', w.f)); $('notes').append(q);
   });
+  if ($('notes')) $('notes').classList.toggle('solo', d.wishes.length === 1);
 
   /* ---------- the candles ---------- */
   const NS = (t, a) => { const e = document.createElementNS('http://www.w3.org/2000/svg', t); for (const k in a) e.setAttribute(k, a[k]); return e; };
@@ -352,7 +398,7 @@ function start() {
     if (!st.waiting || fl.classList.contains('out')) return;
     fl.classList.add('out'); const n = lit(); $('cake').style.setProperty('--glow', n / 5);
     if (n) { $('cakeSay').textContent = n === 1 ? 'One more!' : `${cap(word(n))} to go`; return; }
-    $('blowAll').hidden = true; $('cakeSay').textContent = "Wish locked in. We won't ask.";
+    $('blowAll').hidden = true; $('cakeSay').textContent = 'The party is officially open.';
     st.later(350, () => { party(true); st.waiting = false; });
   }
   const sweep = e => {
@@ -374,14 +420,14 @@ function start() {
     fx.restore(); spots = new Set(); lastXY = null;
   }
   function pickPass(p) {
-    pass = p; result = ''; $('passName').textContent = `${p.icon} ${p.name}`; $('passRule').textContent = p.line; $('passText').setAttribute('aria-hidden', 'true');
+    pass = p; $('passName').textContent = `${p.icon} ${p.name}`; $('passRule').textContent = p.line; $('passText').setAttribute('aria-hidden', 'true');
     $('picks').hidden = true; $('ticket').hidden = false; $('reveal').hidden = false; layFoil();
     $('passAsk').textContent = 'Now scratch it'; $('passSay').textContent = 'Rub it with your finger or mouse';
   }
   function shown() {
     if (!st.waiting) return;
     st.waiting = false; $('ticket').classList.add('done'); $('reveal').hidden = true; $('use').hidden = reduced; $('passText').removeAttribute('aria-hidden');
-    $('passAsk').textContent = 'Power unlocked'; $('passSay').textContent = reduced ? 'Valid until midnight.' : 'Valid until midnight. So, right now?';
+    $('passAsk').textContent = "Let's play!"; $('passSay').textContent = reduced ? 'A little something for your break.' : 'Get comfy. No timer, no losing.';
     burstAt($('ticket'), 50); st.later(680, () => party(true));
   }
   const scratch = e => {
@@ -399,17 +445,19 @@ function start() {
   $('ticket').addEventListener('pointerdown', scratch); $('ticket').addEventListener('pointermove', scratch);
   $('reveal').addEventListener('click', shown);
   $('use').addEventListener('click', () => $('next').click());
-
-  /* ---------- the team notice ---------- */
-  if ($('s-team')) {
-    const team = d.team === 'Management' ? 'For Management' : `For the ${d.team} team`; $('ruleSay').textContent = `${team}. Today only.`;
-    rules.forEach((t, i) => { const li = make('li', 'rise', ''); li.append(make('span', '', t)); li.style.setProperty('--d', 900 + i * 330 + 'ms'); $('rules').append(li); });
-    $('copyRules').addEventListener('click', async () => {
-      const text = `📌 Official birthday notice. ${team}, today only:\n` + rules.map((t, i) => `${i + 1}. ${t}`).join('\n');
-      try { await navigator.clipboard.writeText(text); $('ruleSay').textContent = 'Copied! Now paste it in the team chat.'; burstAt($('copyRules'), 20); }
-      catch (e) { $('ruleSay').textContent = 'Your browser blocked the copy.'; }
-    });
+  function playGame() {
+    if (stopShow) stopShow();
+    stopShow = runShow(pass.id, $('arena'), { title: $('showTitle'), say: $('showSay'), meter: $('showMeter'), main: $('showMain'), next: $('showNext'), hint: $('showHint') }, d.first,
+      { done: r => { results[pass.id] = r; }, next: () => { const i = SHOWS.indexOf(pass), order = [1, 2].map(k => SHOWS[(i + k) % SHOWS.length]); pass = order.find(p => !results[p.id]) || order[0]; playGame(); } });
   }
+
+  /* ---------- the official notice: read it, then sign it ---------- */
+  RULES.forEach((t, i) => { const li = make('li', 'rise'); li.append(make('span', '', t)); li.style.setProperty('--d', 800 + i * 420 + 'ms'); $('rules').append(li); });
+  $('signName').textContent = d.first;
+  $('signIt').addEventListener('click', () => {
+    if ($('notice').classList.contains('signed')) return; $('notice').classList.add('signed'); $('signIt').hidden = true; $('ruleSay').textContent = "It's official. No take-backs.";
+    st.later(620, () => { burstAt($('notice'), 46); st.waiting = false; });
+  });
 
   /* ---------- what each screen does when it appears ---------- */
   const st = story({
@@ -418,40 +466,79 @@ function start() {
       's-cover'() { party(true); },
       's-cake'() {
         st.waiting = true; flames.forEach(x => x.classList.remove('out')); $('cake').style.setProperty('--glow', 1);
-        $('blowAll').hidden = false; $('cakeSay').textContent = 'Then swipe across the candles';
+        $('blowAll').hidden = false; $('cakeSay').textContent = 'Swipe across the candles to start it';
       },
       's-pop'() {
-        st.waiting = true; $('popSay').textContent = 'Tap the balloons'; let left = WISHES.length;
-        $('balloons').replaceChildren(...WISHES.map((t, i) => {
-          const s = make('div', 'slot rise'), b = make('button', 'balloon'); b.type = 'button'; b.setAttribute('aria-label', `Balloon ${i + 1}`);
-          s.style.cssText = `--d:${500 + i * 110}ms`; b.style.cssText = `--c:${[PAL.pink, PAL.sun, PAL.purple, PAL.mint, PAL.white][i]};--bd:${-i * 420}ms`;
+        st.waiting = true; $('popSay').textContent = 'Tap the balloons to find out'; let left = 4, taps = 0, cheeky = true;
+        const field = $('balloons'); field.classList.remove('boom');
+        const mix = LUCK.map(x => [Math.random(), x]).sort((a, b) => a[0] - b[0]).map(x => x[1]).slice(0, 4);
+        function mega() {                                          // one golden balloon, ten quick taps, then it goes
+          const box = make('div', 'mega'), b = make('button', 'megaball', 'Tap me!'); b.type = 'button'; box.append(b); field.append(box); $('popSay').textContent = 'Ooh, a golden one';
           b.addEventListener('click', () => {
-            burstAt(b, 30); const w = make('p', 'wishword', t); w.style.setProperty('--r', [-5, 4, -3, 5, -4][i] + 'deg'); b.replaceWith(w); left--;
-            $('popSay').textContent = left ? `${cap(word(left))} to go` : 'All yours. No returns accepted.';
-            if (!left) { st.later(350, () => party(true)); st.waiting = false; }
+            taps++; b.style.setProperty('--big', 0.8 + taps * 0.075); b.classList.remove('puff'); void b.offsetWidth; b.classList.add('puff');
+            b.textContent = ['More!', 'More!', 'Bigger!', 'Bigger!', 'Uh oh', 'Uh oh…', 'Wait…', 'WAIT'][taps - 1] || ''; $('popSay').textContent = taps < 3 ? 'Keep tapping!' : taps < 6 ? "It's getting huge" : 'Hold on to something!';
+            if (taps < 9) return;
+            const r = b.getBoundingClientRect(), x = r.left + r.width / 2, y = r.top + r.height / 2; box.remove(); field.classList.add('boom'); burst(x, y, 170, Math.PI * 2, 20, 0); party(true);
+            const best = make('div', 'best'); best.append(make('span', 'rays'), make('strong', '', 'Your best year yet')); field.append(best); $('popSay').textContent = ''; st.later(500, () => party(true)); st.waiting = false;
+          });
+        }
+        field.replaceChildren(...mix.map(([icon, t], i) => {
+          const s = make('div', 'slot rise'), b = make('button', 'balloon', '?'); b.type = 'button'; b.setAttribute('aria-label', `Balloon ${i + 1}`);
+          s.style.cssText = `--d:${500 + i * 110}ms`; b.style.cssText = `--c:${[PAL.pink, PAL.sun, PAL.mint, '#B777FF'][i]};--bt:${[2.3, 2.9, 2.6, 3.2][i]}s;--dx:${i % 2 ? -46 : 46}px`;
+          b.addEventListener('click', () => {
+            if (i === 2 && cheeky && left < 4 && !reduced) { cheeky = false; b.classList.add('dodge'); $('popSay').textContent = 'Ha! Cheeky one. Again!'; st.later(1400, () => b.classList.remove('dodge')); return; }
+            burstAt(b, 34); const w = make('p', 'luck'); w.append(make('i', '', icon), t); w.style.setProperty('--r', [-4, 3, 3, -3][i] + 'deg'); b.replaceWith(w); left--;
+            $('popSay').textContent = left ? ['Last one!', 'Two more', 'Ooh, good one!'][left - 1] : 'A very good year, then.';
+            if (!left) { if (reduced) { mega(); } else st.later(1500, mega); }
           });
           s.append(b); return s;
         }));
       },
       's-pass'() {
         st.waiting = true; $('ticket').hidden = true; $('ticket').classList.remove('done'); $('reveal').hidden = $('use').hidden = true; $('picks').hidden = false;
-        $('passAsk').textContent = 'Pick your birthday pass'; $('passSay').textContent = 'One of these unlocks today.';
+        $('passAsk').textContent = 'Pick your birthday game'; $('passSay').textContent = 'Three little games. Pick one to start.';
         const deal = SHOWS.map(p => [Math.random(), p]).sort((a, b) => a[0] - b[0]).map(x => x[1]);   // shuffled each time
         $('picks').replaceChildren(...deal.map((p, i) => {
-          const b = make('button', 'pick'); b.type = 'button'; b.setAttribute('aria-label', `Mystery pass ${i + 1}`); b.append(make('i', '', '?'));
+          const b = make('button', 'pick'); b.type = 'button'; b.setAttribute('aria-label', `Mystery game ${i + 1}`); b.append(make('i', '', '?'));
           const mid = (deal.length - 1) / 2; b.style.cssText = `--c:${[PAL.pink, PAL.sun, PAL.mint][i]};--r:${(i - mid) * 9}deg;--y:${Math.abs(i - mid) * 10}px;--bd:${-i * 400}ms`;
           b.addEventListener('click', () => { burstAt(b, 24); pickPass(p); });
           return b;
         }));
       },
       's-show'() {
-        stopShow = runShow(pass.id, $('arena'), { title: $('showTitle'), say: $('showSay'), meter: $('showMeter'), main: $('showMain'), copy: $('showCopy'), hint: $('showHint') }, d.first, r => { result = r; });
+        playGame();
       },
+      's-team'() { st.waiting = true; $('notice').classList.remove('signed'); $('signIt').hidden = false; $('ruleSay').textContent = `To ${d.first}, from the Birthday Department`; },
+      's-ceo'() { st.waiting = true; pen.play(() => { st.waiting = false; const r = $('letterBody').closest('.letterhead').getBoundingClientRect(); st.later(650, () => burst(r.left + r.width / 2, r.bottom, 46, Math.PI * 2, 10, 0)); }); },
       's-end'() { drawPoster(); party(true); st.later(1300, () => party(true)); }
     },
-    leave: { 's-show': () => { if (stopShow) stopShow(); stopShow = null; } },
-    nudge: { 's-pop': () => shake($('balloons')), 's-pass': () => shake($('ticket').hidden ? $('picks') : $('ticket')), 's-cake': () => {} }
+    leave: { 's-show': () => { if (stopShow) stopShow(); stopShow = null; }, 's-ceo': () => pen.stop(), 's-end': () => disco(false) },
+    nudge: { 's-pop': () => shake($('balloons')), 's-pass': () => shake($('ticket').hidden ? $('picks') : $('ticket')), 's-cake': () => {}, 's-team': () => shake($('notice')), 's-ceo': () => pen.finish() }
   });
+
+  /* ---------- party mode: a tiny music box, falling treats, a dancing card ----------
+     It only ever plays when the person presses the button. */
+  let sound = null;
+  function tune() {                                                // the birthday song (public domain), as note and length
+    const C = new (window.AudioContext || window.webkitAudioContext)(), out = C.createGain(), B = 0.4; out.gain.value = 0.16; out.connect(C.destination);
+    const M = [[67, .75], [67, .25], [69, 1], [67, 1], [72, 1], [71, 2], [67, .75], [67, .25], [69, 1], [67, 1], [74, 1], [72, 2], [67, .75], [67, .25], [79, 1], [76, 1], [72, 1], [71, 1], [69, 1], [77, .75], [77, .25], [76, 1], [72, 1], [74, 1], [72, 3]], bass = [48, 43, 43, 48, 48, 41, 43, 48];
+    const hit = (m, t, len, type, vol) => { const o = C.createOscillator(), v = C.createGain(); o.type = type; o.frequency.value = 440 * Math.pow(2, (m - 69) / 12); v.gain.setValueAtTime(0, t); v.gain.linearRampToValueAtTime(vol, t + 0.012); v.gain.exponentialRampToValueAtTime(0.001, t + len); o.connect(v); v.connect(out); o.start(t); o.stop(t + len + 0.02); };
+    let end = 0; for (let k = 0; k < 2; k++) {
+      let t = C.currentTime + 0.1 + k * 26 * B; const t0 = t + B;
+      M.forEach(([m, len]) => { hit(m + 12, t, Math.max(0.5, len * B * 1.5), 'triangle', 0.9); hit(m + 24, t, 0.35, 'sine', 0.28); t += len * B; });
+      bass.forEach((m, i) => { hit(m, t0 + i * 3 * B, 0.7, 'sine', 0.9); hit(m + 12, t0 + (i * 3 + 1) * B, 0.22, 'triangle', 0.35); hit(m + 12, t0 + (i * 3 + 2) * B, 0.22, 'triangle', 0.35); }); end = t;
+    }
+    return { stop: () => C.close().catch(() => {}), ms: (end - C.currentTime) * 1000 };
+  }
+  function disco(on) {
+    if (sound) { sound.stop(); clearTimeout(sound.timer); sound = null; }
+    $('s-end').classList.toggle('party', on); $('disco').textContent = on ? 'Stop the music' : 'Party mode 🎶'; $('rain').replaceChildren(); if (!on) return;
+    try { sound = tune(); sound.timer = setTimeout(() => disco(false), sound.ms + 600); } catch (e) { /* no sound on this device: the party still runs */ }
+    if (reduced) return; party(true);
+    $('rain').append(...Array.from({ length: 26 }, (_, i) => { const e = make('i', '', ['🎂', '🎈', '🎉', '🍰', '🧁', '⭐', '🎁'][i % 7]); e.style.cssText = `--x:${(i * 37) % 97}%;--s:${22 + (i * 13) % 26}px;--t:${3.4 + (i * 7) % 5 * 0.6}s;--d:${-(i * 0.47)}s;--r:${i % 2 ? 320 : -280}deg`; return e; }));
+  }
+  $('disco').addEventListener('click', () => disco(!sound));
+  document.addEventListener('visibilitychange', () => { if (document.hidden && sound) disco(false); });
 
   /* ---------- the present: pull the ribbon, off comes the lid ---------- */
   const gift = $('gift'); let opened = false;
@@ -483,9 +570,11 @@ function start() {
     text(['K-Brands', d.team].filter(Boolean).join(' · '), 540, 918, 38, '#fff', { max: 900, weight: 700 });
     let y = 964;
     if (f.clubLine) { const all = ['Me', ...d.club]; box(70, y, 940, 146, 34, PAL.ink); text(f.clubLine, 540, y + 62, 46, PAL.sun, { max: 880 }); text(`${all.slice(0, -1).join(', ')} and ${all.at(-1)}`, 540, y + 112, 34, '#fff', { max: 880, weight: 700 }); y += 164; }
-    box(70, y, 940, 146, 34, PAL.sun); text(`${pass.icon} ${pass.name}`, 540, y + 64, 48, PAL.ink, { max: 880 }); text(result || pass.line, 540, y + 114, 32, PAL.ink, { max: 880, weight: 700 });
+    const won = SHOWS.filter(p => results[p.id]), top = won.length > 1 ? `${won.map(p => p.icon).join(' ')} ${won.length === 3 ? 'All three games' : 'Two games'} played` : won.length ? `${won[0].icon} ${won[0].name}` : 'Another year, same legend';
+    const line = won.length > 1 ? won.map(p => p.name).join(', ') : won.length ? results[won[0].id] : 'Here\'s to laughter and celebrations';
+    box(70, y, 940, 146, 34, PAL.sun); text(top, 540, y + 64, 48, PAL.ink, { max: 880 }); text(line, 540, y + 114, 32, PAL.ink, { max: 880, weight: 700 });
     if (dayMonth) text(dayMonth, 540, 1320, 30, '#fff', { weight: 700 });
-    c.setAttribute('aria-label', `Happy birthday ${d.name}. Birthday pass: ${pass.name}. ${result || pass.line}`);
+    c.setAttribute('aria-label', `Happy birthday ${d.name}. ${top}. ${line}`);
   }
   saveButton($('save'), $('poster'), `${d.first}-birthday-K-Brands.png`);
   st.go(0);

@@ -9,8 +9,8 @@
 <title>A card for you · K-Brands</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Caveat:wght@700&family=Plus+Jakarta+Sans:wght@500;700;800&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="./wrap.css?v=3">
+<link href="https://fonts.googleapis.com/css2?family=Caveat:wght@700&family=Great+Vibes&family=Plus+Jakarta+Sans:wght@500;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="./wrap.css?v=4">
 <style>
 /* ---------- 0. the envelope ---------- */
 #s-env{--bg:var(--ink);--fg:#fff}
@@ -231,9 +231,11 @@
   <section class="scene" id="s-ceo">
     <div class="in">
       <h2 data-split>A note from the CEO</h2>
-      <div class="letterhead pop" style="--d:450ms">
+      <div class="letterhead pop" style="--d:250ms">
         <div class="letter" id="letterBody"></div>
-        <p class="sig"><span data-f="ceoFrom"></span><small>CEO, K-Brands</small></p>
+        <p class="sig"><span class="signature" data-f="ceoFrom"></span><svg class="flourish" viewBox="0 0 150 14" aria-hidden="true"><path d="M4 9C34 1 62 13 88 7S132 3 146 8"/></svg><small>CEO, K-Brands</small></p>
+        <svg class="quill" viewBox="0 0 74 98" aria-hidden="true"><path d="M3 95 14 76 20 80Z" fill="#1B0B3B"/><path d="M14 78C6 46 28 12 70 2 74 36 56 72 22 84Z" fill="#8E24FF"/><path d="M14 78C18 48 38 20 70 2 50 26 32 52 18 81Z" fill="#B777FF"/>
+          <path d="M24 46l10 4M31 34l11 4M40 23l11 3M30 66l-6-8M42 56l-7-9M53 42l-7-8" stroke="#5E10C4" stroke-width="2.4" stroke-linecap="round" fill="none"/><path d="M4 94C16 64 36 30 68 4" stroke="#FFC928" stroke-width="3" stroke-linecap="round" fill="none"/></svg>
         <span class="wax" aria-hidden="true">K</span>
       </div>
     </div>
@@ -261,7 +263,7 @@
 <script type="module">
 /* Work anniversary card. The engine, and how a link carries a person, is in wrap.js. */
 import { $, PAL, make, num, word, cap, str, int, list, isDate, day, reduced, loadCard, who, brokenLink, burst, burstAt, party, fill, dropIf, splitWords,
-  writeLetter, marquee, decorate, pullable, story, shake, posterKit, saveButton } from './wrap.js?v=3';
+  writeLetter, marquee, decorate, pullable, story, shake, posterKit, saveButton } from './wrap.js?v=4';
 
 const SAMPLE = {
   name: 'Sam Sample', first: 'Sam', team: 'Sample team', years: 2, since: '2024-12-15',
@@ -316,7 +318,7 @@ function start() {
   dropIf('s-mon', !d.since); dropIf('s-sun', !d.since); dropIf('s-team', !d.after); dropIf('s-crew', !f.crewLine);
   dropIf('s-high', !d.highlights.length); dropIf('s-title', !d.title); dropIf('s-note', !d.note); dropIf('s-ceo', !d.ceo);
   fill(f, d.sample);
-  if (d.ceo) writeLetter($('letterBody'), d.ceo);
+  const pen = d.ceo ? writeLetter($('letterBody'), d.ceo) : null;
 
   /* ---------- build the moving parts ---------- */
   splitWords(); marquee($('rows'), d.first); decorate(['s-title', 's-cover']);
@@ -382,9 +384,11 @@ function start() {
           else st.later(380, () => { p.textContent = d.title; s.classList.add('won'); $('titleSay').textContent = 'Use it in meetings. You earned it.'; party(true); st.waiting = false; });
         })();
       },
+      's-ceo'() { st.waiting = true; pen.play(() => { st.waiting = false; const r = $('letterBody').closest('.letterhead').getBoundingClientRect(); st.later(650, () => burst(r.left + r.width / 2, r.bottom, 46, Math.PI * 2, 10, 0)); }); },
       's-end'() { drawPoster(); party(true); st.later(1300, () => party(true)); }
     },
-    nudge: { 's-mon': () => shake($('opts')) }
+    leave: { 's-ceo': () => pen.stop() },
+    nudge: { 's-mon': () => shake($('opts')), 's-ceo': () => pen.finish() }
   });
 
   /* ---------- the envelope: break the seal, then pull the card out ---------- */
