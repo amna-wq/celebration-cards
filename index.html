@@ -1,0 +1,733 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex">
+<meta name="referrer" content="no-referrer">
+<link rel="icon" href="data:,">
+<title>A card for you · K-Brands</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Caveat:wght@700&family=Plus+Jakarta+Sans:wght@500;700;800&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box;margin:0}
+[hidden]{display:none!important}
+:root{
+  --purple:#8E24FF;--ink:#1B0B3B;--pink:#FF5FA2;--sun:#FFC928;--mint:#22D6A4;--sky:#6C9BFF;--cream:#FFF4E2;
+  --font:"Plus Jakarta Sans",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
+  --pop:cubic-bezier(.2,1.5,.4,1);--out:cubic-bezier(.2,.8,.2,1);
+}
+html,body{height:100%}
+body{font-family:var(--font);color:#fff;background:var(--ink);overflow:hidden;-webkit-font-smoothing:antialiased;
+  -webkit-tap-highlight-color:transparent;user-select:none;-webkit-user-select:none}
+button{font:inherit;color:inherit;border:0;background:none;padding:0;cursor:pointer}
+:focus-visible{outline:4px solid #fff;outline-offset:3px;box-shadow:0 0 0 4px var(--ink)}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+
+/* ---------- scenes: each one fills the screen in its own colour ---------- */
+.scene{position:fixed;inset:0;background:var(--bg);color:var(--fg);visibility:hidden;overflow:hidden;
+  display:grid;place-items:center;padding:72px 26px 104px}
+.scene.on{visibility:visible}
+.in{position:relative;z-index:2;width:100%;max-width:620px;display:flex;flex-direction:column;align-items:center;
+  text-align:center;gap:clamp(10px,2.2vh,20px)}
+.kick{font-weight:800;font-size:clamp(15px,2.1vh,19px);letter-spacing:-.005em}
+h1,h2{font-weight:800;letter-spacing:-.035em;line-height:1.02;text-wrap:balance}
+h1{font-size:clamp(40px,min(11.5vw,8.4vh),78px)}
+h2{font-size:clamp(32px,min(9vw,6.6vh),60px)}
+.sub{font-weight:700;font-size:clamp(17px,2.4vh,22px);line-height:1.4;max-width:30ch;text-wrap:balance}
+.huge{font-weight:800;font-size:clamp(110px,min(44vw,32vh),300px);line-height:.86;letter-spacing:-.065em;
+  font-variant-numeric:tabular-nums}
+
+/* words jump in one after another */
+.w{display:inline-block;overflow:hidden;vertical-align:bottom;padding:.06em .05em .14em;margin:-.06em -.05em -.14em}
+.w > span{display:inline-block;transform:translateY(115%) rotate(8deg)}
+.active .w > span{animation:word .65s var(--out) forwards;animation-delay:calc(var(--n)*80ms + var(--d,200ms))}
+@keyframes word{to{transform:none}}
+.rise{opacity:0;transform:translateY(26px)}
+.active .rise{animation:rise .6s var(--out) forwards;animation-delay:var(--d,200ms)}
+@keyframes rise{to{opacity:1;transform:none}}
+.pop{opacity:0;transform:scale(.2) rotate(-14deg)}
+.active .pop{animation:pop .7s var(--pop) forwards;animation-delay:var(--d,200ms)}
+@keyframes pop{to{opacity:1;transform:rotate(var(--r,0deg))}}
+
+/* cut-paper shapes drifting behind everything */
+.deco{position:absolute;inset:0;z-index:0;pointer-events:none}
+.deco i{position:absolute;left:var(--x);top:var(--y);width:var(--s);height:var(--s);background:var(--c);
+  animation:drift var(--t) ease-in-out infinite alternate}
+.deco .half{border-radius:999px 999px 0 0;height:calc(var(--s)/2)}
+.deco .ring{background:none;border:calc(var(--s)/5) solid var(--c);border-radius:50%}
+.deco .tri{clip-path:polygon(50% 0,100% 100%,0 100%)}
+.deco .dot{border-radius:50%}
+.deco .bar{height:calc(var(--s)/4);border-radius:99px}
+@keyframes drift{from{transform:translate(0,0) rotate(0)}to{transform:translate(14px,-22px) rotate(38deg)}}
+
+/* ---------- 0. the envelope ---------- */
+#s-env{--bg:var(--ink);--fg:#fff}
+#s-env .in{gap:clamp(22px,4.4vh,44px)}
+#envTitle{transition:opacity .3s,transform .4s var(--out)}
+.in:has(.env.open) #envTitle{opacity:0;transform:translateY(-30px)}
+.env{position:relative;display:block;width:min(400px,84vw,58vh);aspect-ratio:3/2;touch-action:none;margin-top:8vh}
+.env > *{position:absolute;display:block}
+.env.sealed{animation:wobble 2.6s ease-in-out infinite}
+@keyframes wobble{0%,70%,100%{transform:rotate(0)}74%{transform:rotate(-4deg) scale(1.03)}80%{transform:rotate(4deg) scale(1.03)}
+  86%{transform:rotate(-3deg)}92%{transform:rotate(2deg)}}
+.e-back{inset:0;border-radius:18px;background:#5E10C4;z-index:1}
+.e-flap{left:0;right:0;top:0;height:62%;z-index:4;background:#B777FF;border-radius:18px 18px 0 0;
+  clip-path:polygon(0 0,100% 0,50% 100%);transform-origin:top;transition:transform .5s var(--out)}
+.e-front{inset:0;border-radius:18px;background:linear-gradient(180deg,#9D3DFF,#8E24FF);z-index:3;
+  clip-path:polygon(0 0,50% 56%,100% 0,100% 100%,0 100%)}
+.e-seal{left:50%;top:60%;width:26%;aspect-ratio:1;margin:-13% 0 0 -13%;z-index:5}
+.e-seal b{position:absolute;inset:0;border-radius:50%;background:var(--pink);display:grid;place-items:center;
+  font-weight:800;font-size:clamp(30px,6vh,46px);color:var(--ink);transition:transform .6s var(--out),opacity .5s}
+.e-seal b:first-child{clip-path:polygon(0 0,56% 0,42% 30%,58% 52%,44% 74%,52% 100%,0 100%)}
+.e-seal b:last-child{clip-path:polygon(56% 0,100% 0,100% 100%,52% 100%,44% 74%,58% 52%,42% 30%)}
+.e-letter{left:6%;right:6%;top:5%;height:90%;z-index:2;transform:translateY(0)}
+.letter-face{position:absolute;inset:0;border-radius:14px;background:var(--sun);color:var(--ink);padding:5% 7%;
+  display:flex;justify-content:space-between;align-items:flex-start;font-weight:800;text-align:left;line-height:1.05;
+  font-size:clamp(17px,2.8vh,25px);letter-spacing:-.02em}
+.letter-face em{font-style:normal;font-size:2.3em;line-height:.8;color:var(--purple)}
+.env.open{cursor:grab}
+.env.drag{cursor:grabbing}
+.open .e-seal b:first-child{transform:translate(-90%,120%) rotate(-70deg);opacity:0}
+.open .e-seal b:last-child{transform:translate(90%,130%) rotate(80deg);opacity:0}
+.open .e-flap{transform:rotateX(180deg);z-index:1;background:#7A1BE8}
+.env.open:not(.drag):not(.gone) .letter-face{animation:peek 1.3s ease-in-out infinite}
+@keyframes peek{0%,100%{transform:translateY(0)}50%{transform:translateY(-9%)}}
+.hint{min-height:2.8em;display:grid;place-items:center;font-weight:800;font-size:clamp(18px,2.6vh,23px)}
+
+/* ---------- 1. cover ---------- */
+#s-cover{--bg:var(--purple);--fg:#fff}
+.rows{position:absolute;inset:-4% -10%;z-index:1;display:flex;flex-direction:column;justify-content:space-between;pointer-events:none}
+.rows p{white-space:nowrap;font-weight:800;font-size:15vh;line-height:1;letter-spacing:-.05em;color:transparent;
+  -webkit-text-stroke:2px rgba(255,255,255,.2);width:max-content;animation:slide 26s linear infinite}
+.rows p:nth-child(even){animation-direction:reverse}
+@keyframes slide{to{transform:translateX(-50%)}}
+.burst{position:relative;width:min(58vw,36vh);aspect-ratio:1;display:grid;place-items:center;color:var(--ink)}
+.burst svg{position:absolute;inset:0;width:100%;height:100%;animation:spin 22s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+.burst div{position:relative;display:grid;justify-items:center;font-weight:800;line-height:.82}
+.burst b{font-size:min(30vw,19vh);letter-spacing:-.06em}
+.burst span{font-size:min(6.4vw,4vh);letter-spacing:-.02em;margin-top:.35em}
+
+/* ---------- 2. mondays ---------- */
+#s-mon{--bg:var(--sun);--fg:var(--ink)}
+.opts{display:flex;gap:14px;justify-content:center;flex-wrap:wrap;margin-top:2.4vh}
+.opt{width:clamp(88px,25vw,132px);aspect-ratio:1;border-radius:50%;background:var(--ink);color:#fff;font-weight:800;
+  font-size:clamp(32px,9vw,48px);letter-spacing:-.04em;transition:transform .2s var(--pop),opacity .3s}
+.opt:hover{transform:scale(1.07)}
+.opt.no{opacity:.28;text-decoration:line-through;animation:shake .4s}
+@keyframes shake{25%{transform:translateX(-9px) rotate(-5deg)}50%{transform:translateX(9px) rotate(5deg)}75%{transform:translateX(-5px)}}
+.opts.nudge .opt:not(.no){animation:shake .4s}
+.say{min-height:1.5em}
+
+/* ---------- 3. round the sun ---------- */
+#s-sun{--bg:var(--ink);--fg:#fff}
+.orbit{position:relative;width:min(66vw,36vh);aspect-ratio:1;margin-bottom:1vh}
+.orbit svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible;transform:rotate(-90deg)}
+.orbit circle{fill:none;stroke-width:3}
+.track{stroke:rgba(255,255,255,.22);stroke-dasharray:2 5;stroke-linecap:round}
+.lap{stroke:var(--mint);stroke-width:4!important;stroke-linecap:round;stroke-dasharray:100;stroke-dashoffset:100}
+.active .lap{animation:lap 3s cubic-bezier(.5,0,.3,1) .5s forwards}
+@keyframes lap{to{stroke-dashoffset:0}}
+.sunball{position:absolute;inset:27%;border-radius:50%;background:var(--sun);color:var(--ink);display:grid;place-items:center;
+  font-weight:800;font-size:min(8.4vw,4.8vh);line-height:1;text-align:center}
+.sunball small{display:block;font-size:.5em;margin-top:.25em}
+.active .sunball{animation:beat 1.4s ease-in-out 3.5s infinite}
+@keyframes beat{50%{transform:scale(1.08)}}
+.planet{position:absolute;inset:0}
+.active .planet{animation:spin 3s cubic-bezier(.5,0,.3,1) .5s}
+.planet i{position:absolute;left:50%;top:1%;width:15%;aspect-ratio:1;margin:-7.5% 0 0 -7.5%;border-radius:50%;background:var(--sky);
+  box-shadow:inset -5px -5px 0 #3F6FE0}
+
+/* ---------- 4. the team grew ---------- */
+#s-team{--bg:var(--mint);--fg:var(--ink)}
+.faces{display:flex;flex-wrap:wrap;justify-content:center;gap:clamp(5px,1vh,9px);max-width:min(440px,56vh)}
+.faces svg{width:clamp(34px,min(10vw,5.4vh),50px);height:auto;aspect-ratio:1;color:var(--ink)}
+.faces .new{color:#fff}
+.faces .me{color:var(--purple);transform-origin:50% 60%}
+.active .faces .me.done{animation:hop .7s ease-in-out infinite alternate;opacity:1}
+@keyframes hop{from{transform:scale(1.12)}to{transform:translateY(-16%) scale(1.24) rotate(6deg)}}
+
+/* ---------- 5. the crew ---------- */
+#s-crew{--bg:var(--pink);--fg:var(--ink)}
+.crew{display:flex;flex-wrap:wrap;justify-content:center;gap:10px 8px;max-width:520px;margin:1.4vh 0}
+.crew span{padding:.36em .7em .42em;border-radius:16px;font-weight:800;font-size:clamp(25px,min(7.6vw,5vh),42px);letter-spacing:-.03em;
+  background:var(--c);color:var(--t,var(--ink));box-shadow:0 5px 0 rgba(27,11,59,.9)}
+.crew .pop{animation-name:drop!important}
+@keyframes drop{0%{opacity:0;transform:translateY(-60vh) rotate(-30deg)}60%{opacity:1;transform:translateY(0) rotate(var(--r)) scale(1.06,.9)}
+  100%{opacity:1;transform:rotate(var(--r))}}
+
+/* ---------- 6. moments to flip ---------- */
+#s-high{--bg:var(--cream);--fg:var(--ink)}
+.flips{display:grid;gap:12px;width:100%;max-width:440px;perspective:1200px}
+.flip{position:relative;height:clamp(84px,13vh,112px);width:100%;transform-style:preserve-3d}
+.flip .inner{position:absolute;inset:0;transform-style:preserve-3d;transition:transform .7s var(--pop)}
+.flip.seen .inner{transform:rotateX(180deg)}
+.face{position:absolute;inset:0;border-radius:22px;backface-visibility:hidden;-webkit-backface-visibility:hidden;display:flex;align-items:center;
+  gap:14px;padding:10px 18px;font-weight:800;text-align:left}
+.front{background:var(--c);color:var(--t,var(--ink));justify-content:space-between;font-size:clamp(20px,2.9vh,25px);letter-spacing:-.02em}
+.front i{font-style:normal;font-weight:700;font-size:15px}
+.backf{background:#fff;transform:rotateX(180deg);font-size:clamp(15px,2.1vh,18px);line-height:1.3;box-shadow:inset 0 0 0 3px var(--ink)}
+.backf b{font-size:34px;line-height:1}
+
+/* ---------- 7. title of the year ---------- */
+#s-title{--bg:#6A12D9;--fg:#fff}
+.rays{position:absolute;left:50%;top:50%;width:220vmax;height:220vmax;margin:-110vmax 0 0 -110vmax;z-index:0;opacity:0;
+  background:repeating-conic-gradient(var(--purple) 0 10deg,transparent 10deg 20deg);transition:opacity .4s;animation:spin 40s linear infinite}
+.won .rays{opacity:1}
+.reel{width:100%;min-height:min(46vw,30vh);display:grid;place-items:center;border-radius:30px;padding:24px 18px;
+  background:var(--ink);color:#fff;transition:background .2s,color .2s}
+.reel p{font-weight:800;font-size:clamp(34px,min(10.4vw,7.4vh),66px);line-height:1;letter-spacing:-.04em;text-wrap:balance}
+.reel p.tick{animation:tick .09s linear}
+@keyframes tick{from{transform:translateY(40%);opacity:.2}}
+.won .reel{background:var(--sun);color:var(--ink);animation:land .7s var(--pop)}
+@keyframes land{from{transform:scale(.7) rotate(-5deg)}to{transform:rotate(-2deg)}}
+
+/* ---------- 8. the note ---------- */
+#s-note{--bg:#fff;--fg:var(--ink)}
+.hand{font-family:Caveat,"Segoe Print",cursive;font-weight:700;font-size:clamp(30px,min(8.6vw,5.4vh),46px);line-height:1.16;text-align:left;
+  text-wrap:pretty;width:100%}
+.hand .w{overflow:visible;padding:0;margin:0}
+.hand .w > span{transform:none;opacity:0}
+.active .hand .w > span{animation:rise .3s ease forwards;animation-delay:calc(var(--n)*95ms + 500ms)}
+.sig{align-self:flex-end;font-weight:800;font-size:19px}
+
+/* ---------- 9. the keepsake ---------- */
+#s-end{--bg:var(--sun);--fg:var(--ink);padding-bottom:28px}
+#poster{display:block;width:min(72vw,calc(58vh*.8));aspect-ratio:4/5;border-radius:22px;box-shadow:0 12px 0 rgba(27,11,59,.95)}
+.acts{display:flex;flex-wrap:wrap;gap:10px;justify-content:center;margin-top:1vh}
+.btn{font-weight:800;font-size:16px;border-radius:999px;padding:15px 24px;background:var(--ink);color:#fff;transition:transform .2s var(--pop)}
+.btn:hover{transform:scale(1.05)}
+.btn.line{background:transparent;color:var(--ink);box-shadow:inset 0 0 0 3px var(--ink)}
+
+.sample{font-weight:700;font-size:13px;padding:5px 11px;border-radius:99px;background:var(--ink);color:#fff}
+
+/* ---------- controls ---------- */
+#ui{position:fixed;inset:0;z-index:9000;pointer-events:none;color:var(--fg,#fff);opacity:0;visibility:hidden;transition:color .3s .2s,opacity .3s}
+#ui.show{opacity:1;visibility:visible}
+#ui button{pointer-events:auto}
+.bars{position:absolute;top:max(14px,env(safe-area-inset-top));left:18px;right:64px;height:32px;display:flex;gap:5px;align-items:center}
+.bars i{flex:1;height:5px;border-radius:9px;overflow:hidden;position:relative}
+.bars i::before{content:"";position:absolute;inset:0;background:currentColor;opacity:.25}
+.bars b{position:absolute;inset:0;background:currentColor;border-radius:9px;transform:scaleX(0);transform-origin:left}
+#pause{position:absolute;top:max(8px,calc(env(safe-area-inset-top) - 6px));right:10px;width:44px;height:44px;display:grid;place-items:center}
+#pause svg{width:20px;height:20px;fill:currentColor}
+.nav{position:absolute;left:22px;right:22px;bottom:max(24px,env(safe-area-inset-bottom));display:flex;justify-content:space-between;align-items:center}
+#back{width:50px;height:50px;border-radius:50%;font-size:22px;font-weight:800;box-shadow:inset 0 0 0 3px currentColor}
+#next{font-weight:800;font-size:17px;border-radius:99px;padding:14px 28px;background:var(--fg);color:var(--bg)}
+#confetti{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:9500}
+
+@media (max-height:620px){.scene{padding-top:56px;padding-bottom:84px}}
+@media (prefers-reduced-motion:reduce){
+  *,*::before,*::after{animation:none!important;transition:none!important}
+  .rise,.pop,.w > span,.hand .w > span{opacity:1!important;transform:none!important}
+  .lap{stroke-dashoffset:0}
+}
+</style>
+</head>
+<body>
+
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <symbol id="face" viewBox="0 0 40 40"><circle cx="20" cy="20" r="19" fill="currentColor"/>
+    <g fill="none" stroke="#22D6A4" stroke-width="3" stroke-linecap="round"><path d="M13 15v2M27 15v2M12 24q8 8 16 0"/></g></symbol>
+</svg>
+
+<main id="stage">
+  <section class="scene" id="s-env" data-fixed>
+    <div class="in">
+      <h2 id="envTitle"><span data-f="first"></span>, this one's for you</h2>
+      <button class="env sealed" id="env" type="button" aria-describedby="hint">
+        <span class="sr">Open the envelope</span>
+        <span class="e-back"></span>
+        <span class="e-letter" id="letter"><span class="letter-face"><span>Happy work<br>anniversary</span><em data-f="years"></em></span></span>
+        <span class="e-front"></span>
+        <span class="e-flap"></span>
+        <span class="e-seal"><b>K</b><b>K</b></span>
+      </button>
+      <p class="hint" id="hint" aria-live="polite">Tap the seal to break it</p>
+    </div>
+  </section>
+
+  <section class="scene" id="s-cover" data-auto="5200">
+    <div class="rows" id="rows" aria-hidden="true"></div>
+    <div class="in">
+      <div class="burst pop" style="--d:150ms;--r:-6deg">
+        <svg viewBox="-50 -50 100 100" aria-hidden="true"><path id="star" fill="#FFC928"/></svg>
+        <div><b data-f="years"></b><span data-f="yearWord"></span></div>
+      </div>
+      <h1 data-split data-f="coverLine" style="--d:450ms"></h1>
+      <p class="sub rise" style="--d:1100ms">Your K-Brands story, wrapped. Ready?</p>
+    </div>
+  </section>
+
+  <section class="scene" id="s-mon" data-auto="4200">
+    <div class="in">
+      <p class="kick rise" id="monKick">Quick one first</p>
+      <h2 id="monAsk" data-split>How many Mondays have you survived here?</h2>
+      <div class="opts rise" id="opts" style="--d:700ms"></div>
+      <div class="huge" id="monNum" hidden>0</div>
+      <p class="sub say" id="monSay" aria-live="polite"></p>
+    </div>
+  </section>
+
+  <section class="scene" id="s-sun" data-auto="7800">
+    <div class="in">
+      <div class="orbit rise" style="--d:0ms" aria-hidden="true">
+        <svg viewBox="0 0 100 100"><circle class="track" cx="50" cy="50" r="49"/><circle class="lap" cx="50" cy="50" r="49" pathLength="100"/></svg>
+        <div class="sunball"><div><span id="dayNum">0</span><small>days</small></div></div>
+        <div class="planet"><i></i></div>
+      </div>
+      <h2 data-split data-f="km" style="--d:900ms"></h2>
+      <p class="sub rise" style="--d:1900ms" data-f="sunLine"></p>
+    </div>
+  </section>
+
+  <section class="scene" id="s-team" data-auto="7600">
+    <div class="in">
+      <p class="kick rise" id="teamKick">The day you joined</p>
+      <div class="faces" id="faces" aria-hidden="true"></div>
+      <h2 class="rise" style="--d:2500ms" data-f="afterLine"></h2>
+      <p class="sub rise" style="--d:3200ms" data-f="afterSub"></p>
+    </div>
+  </section>
+
+  <section class="scene" id="s-crew" data-auto="6400">
+    <div class="in">
+      <h2 data-split data-f="crewLine"></h2>
+      <div class="crew" id="crew"></div>
+      <p class="sub rise" style="--d:2000ms" data-f="crewSub"></p>
+    </div>
+  </section>
+
+  <section class="scene" id="s-high">
+    <div class="in">
+      <span class="sample" data-sample>Sample text</span>
+      <h2 data-split>Moments worth keeping</h2>
+      <p class="sub rise" style="--d:500ms" id="flipSay">Tap each one to turn it over</p>
+      <div class="flips" id="flips"></div>
+    </div>
+  </section>
+
+  <section class="scene" id="s-title" data-auto="5200">
+    <div class="rays"></div>
+    <div class="in">
+      <p class="kick rise" style="--d:0ms;font-size:clamp(20px,3vh,27px)" id="titleKick">Your title of the year is</p>
+      <div class="reel"><p id="reel" aria-live="polite"></p></div>
+      <p class="sub" id="titleSay" style="min-height:1.5em"></p>
+    </div>
+  </section>
+
+  <section class="scene" id="s-note">
+    <div class="in">
+      <span class="sample" data-sample>Sample text</span>
+      <p class="hand" data-split data-f="note"></p>
+      <p class="sig rise" id="sig">From <span data-f="noteFrom"></span></p>
+    </div>
+  </section>
+
+  <section class="scene" id="s-end">
+    <div class="in">
+      <h2 data-split data-f="endLine"></h2>
+      <canvas id="poster" class="pop" width="1080" height="1350" style="--d:500ms;--r:-2deg" role="img"></canvas>
+      <div class="acts rise" style="--d:1100ms">
+        <button class="btn" id="save" type="button">Save my card</button>
+        <button class="btn line" id="replay" type="button">Play it again</button>
+      </div>
+    </div>
+  </section>
+</main>
+
+<div id="ui">
+  <div class="bars" id="bars" aria-hidden="true"></div>
+  <button id="pause" type="button" aria-label="Pause"><svg viewBox="0 0 20 20" aria-hidden="true"><path id="pauseIcon" d="M3 2h5v16H3zM12 2h5v16h-5z"/></svg></button>
+  <div class="nav"><button id="back" type="button" aria-label="Back">←</button><button id="next" type="button">Next</button></div>
+</div>
+<canvas id="confetti" aria-hidden="true"></canvas>
+
+<script>
+/* One page for everyone. Each person's details arrive inside their own link,
+   after "#d=", so this file holds no personal data. With no link data the page
+   shows the made-up person below. Text is written with textContent, never as HTML. */
+const SAMPLE = {
+  name: 'Sam Sample', first: 'Sam', team: 'Sample team', years: 2, since: '2024-12-15',
+  after: 9, teamNow: 24, crew: ['Robin', 'Alex'], title: 'The Test Pilot',
+  highlights: [{ e: '🚀', t: 'A highlight written by your manager goes here' }, { e: '💡', t: 'And a second one' }],
+  note: 'This is the preview card. A real one carries a note from your manager.', noteFrom: 'the preview', sample: true
+};
+const REEL = ['The Idea Machine', 'The Monday Slayer', 'The Calm in the Storm', 'The Good Vibes Officer', 'The Fixer of Things', 'The Coffee Scientist'];
+const PAL = { purple: '#8E24FF', ink: '#1B0B3B', pink: '#FF5FA2', sun: '#FFC928', mint: '#22D6A4', sky: '#6C9BFF', white: '#FFFFFF' };
+const WORDS = ['zero', 'one', 'two', 'three', 'four', 'five', 'six', 'seven', 'eight', 'nine', 'ten'];
+const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
+const $ = id => document.getElementById(id);
+const make = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; };
+const num = n => n.toLocaleString('en-GB');
+const word = n => WORDS[n] || String(n);
+
+function readLink() {
+  const m = location.hash.match(/[#&]d=([^&]+)/);
+  if (!m) return null;
+  try {
+    const bin = atob(m[1].replace(/-/g, '+').replace(/_/g, '/'));
+    return JSON.parse(new TextDecoder().decode(Uint8Array.from(bin, c => c.charCodeAt(0))));
+  } catch (e) { return null; }
+}
+function clean(raw) {
+  if (!raw || typeof raw !== 'object') return null;
+  const s = (v, n) => (typeof v === 'string' ? v.trim().slice(0, n) : '');
+  const int = (v, lo, hi) => (Number.isInteger(v) && v >= lo && v <= hi ? v : 0);
+  const name = s(raw.name, 80);
+  if (!name) return null;
+  const d = {
+    name, first: s(raw.first, 24) || name.split(' ')[0].slice(0, 24), team: s(raw.team, 60),
+    years: Math.max(1, Math.min(60, parseInt(raw.years, 10) || 1)),
+    since: /^\d{4}-\d{2}-\d{2}$/.test(raw.since || '') ? raw.since : '',
+    after: int(raw.after, 1, 200), teamNow: int(raw.teamNow, 2, 200),
+    crew: (Array.isArray(raw.crew) ? raw.crew : []).map(c => s(c, 18)).filter(Boolean).slice(0, 8),
+    title: s(raw.title, 40),
+    highlights: (Array.isArray(raw.highlights) ? raw.highlights : []).slice(0, 3)
+      .map(h => ({ e: s(h && h.e, 8), t: s(h && h.t, 110) })).filter(h => h.t),
+    note: s(raw.note, 260), noteFrom: s(raw.noteFrom, 40), sample: raw.sample === true
+  };
+  if (d.after >= d.teamNow) d.after = 0;      // numbers that cannot both be true: leave the screen out
+  return d;
+}
+const hasLink = /[#&]d=/.test(location.hash);
+const DATA = clean(readLink()) || (hasLink ? null : clean(SAMPLE));
+
+/* ---------- confetti ---------- */
+const cv = $('confetti'), ctx = cv.getContext('2d');
+let bits = [], raf = null;
+function fit() {
+  const r = Math.min(devicePixelRatio || 1, 2);
+  cv.width = innerWidth * r; cv.height = innerHeight * r; ctx.setTransform(r, 0, 0, r, 0, 0);
+}
+fit(); addEventListener('resize', fit);
+function burst(x, y, n, spread, power, angle) {
+  if (reduced) return;
+  const cols = Object.values(PAL);
+  for (let i = 0; i < n; i++) {
+    const a = angle + (Math.random() - 0.5) * spread, v = power * (0.4 + Math.random() * 0.8);
+    bits.push({ x, y, vx: Math.cos(a) * v, vy: Math.sin(a) * v, w: 7 + Math.random() * 8, h: 9 + Math.random() * 12,
+      r: Math.random() * 6, vr: (Math.random() - 0.5) * 0.35, tilt: Math.random() * 3, vt: 0.08 + Math.random() * 0.12,
+      c: cols[i % cols.length], k: Math.random(), life: 0, ttl: 150 + Math.random() * 90 });
+  }
+  if (!raf) raf = requestAnimationFrame(tick);
+}
+function tick() {
+  ctx.clearRect(0, 0, innerWidth, innerHeight);
+  bits = bits.filter(p => p.life < p.ttl && p.y < innerHeight + 60);
+  for (const p of bits) {
+    p.life++; p.vy += 0.2; p.vx *= 0.985; p.vy *= 0.985; p.x += p.vx; p.y += p.vy; p.r += p.vr; p.tilt += p.vt;
+    ctx.save(); ctx.globalAlpha = Math.min(1, (p.ttl - p.life) / 30);
+    ctx.translate(p.x, p.y); ctx.rotate(p.r); ctx.fillStyle = ctx.strokeStyle = p.c;
+    if (p.k < 0.2) { ctx.beginPath(); ctx.arc(0, 0, p.w / 2, 0, 7); ctx.fill(); }
+    else if (p.k < 0.34) {                       // paper streamer
+      ctx.lineWidth = 4; ctx.lineCap = 'round'; ctx.beginPath();
+      for (let s = 0; s <= 22; s += 2) ctx.lineTo(s * 1.6 - 18, Math.sin(s / 3 + p.tilt) * 6);
+      ctx.stroke();
+    } else { ctx.scale(1, Math.cos(p.tilt)); ctx.fillRect(-p.w / 2, -p.h / 2, p.w, p.h); }
+    ctx.restore();
+  }
+  raf = bits.length ? requestAnimationFrame(tick) : null;
+}
+function party(big) {
+  const w = innerWidth, h = innerHeight;
+  burst(0, h * 0.85, big ? 80 : 40, 0.9, 22, -Math.PI / 3);
+  burst(w, h * 0.85, big ? 80 : 40, 0.9, 22, -Math.PI * 2 / 3);
+  if (big) burst(w / 2, h * 0.4, 90, Math.PI * 2, 14, -Math.PI / 2);
+}
+
+function brokenLink() {
+  $('envTitle').textContent = 'This card link is incomplete';
+  $('env').remove(); $('hint').textContent = 'Ask whoever sent it to share it again.';
+  $('s-env').classList.add('on', 'active');
+}
+
+function start(d) {
+  /* ---------- the facts ---------- */
+  const f = { first: d.first, years: String(d.years), yearWord: d.years === 1 ? 'year' : 'years', note: d.note, noteFrom: d.noteFrom };
+  f.coverLine = d.years === 1 ? `What a year, ${d.first}!` : `What a ride, ${d.first}!`;
+  f.endLine = `Here's to year ${word(d.years + 1)}`;
+  let days = 0, mondays = 0, endDate = '', startMonth = '';
+  if (d.since) {
+    const [y, m, dd] = d.since.split('-').map(Number), a = Date.UTC(y, m - 1, dd), b = Date.UTC(y + d.years, m - 1, dd);
+    const fmt = (t, o) => new Date(t).toLocaleDateString('en-GB', { timeZone: 'UTC', ...o });
+    days = Math.round((b - a) / 864e5);
+    const first = (8 - new Date(a).getUTCDay()) % 7;             // days until the first Monday
+    mondays = Math.floor((days - 1 - first) / 7) + 1;
+    endDate = fmt(b, { day: 'numeric', month: 'long', year: 'numeric' });
+    startMonth = fmt(a, { month: 'long', year: 'numeric' });
+    const mk = 940 * d.years;                                    // one Earth orbit is about 940 million km
+    f.kmShort = mk < 1000 ? `${mk} million` : `${(mk / 1000).toFixed(1)} billion`;
+    f.km = `${f.kmShort} km`;
+    f.sunLine = d.years === 1 ? "That's one full lap of the sun since you joined. Not bad for a desk job."
+      : `That's ${word(d.years)} full laps of the sun since you joined. Not bad for a desk job.`;
+  }
+  if (d.after) {
+    f.afterLine = `${d.after} of today's ${d.teamNow} joined after you`;
+    f.afterSub = d.after === d.teamNow - 1 ? "Nobody on today's team has been here longer." : d.after >= d.teamNow / 2 ? "You're officially one of the old hands." : 'They got lucky. You were already here.';
+  }
+  if (d.crew.length && startMonth) {
+    f.crewLine = `The ${startMonth} crew`;
+    f.crewSub = `${word(d.crew.length + 1).replace(/^./, c => c.toUpperCase())} of you started the same month. Say hi today!`;
+  }
+  document.querySelectorAll('[data-f]').forEach(el => { el.textContent = f[el.dataset.f] || ''; });
+  document.title = `Happy work anniversary, ${d.first}`;
+
+  /* a screen with nothing to say is left out */
+  const drop = (id, gone) => { if (gone) $(id).remove(); };
+  drop('s-mon', !d.since); drop('s-sun', !d.since); drop('s-team', !d.after); drop('s-crew', !f.crewLine);
+  drop('s-high', !d.highlights.length); drop('s-title', !d.title); drop('s-note', !d.note);
+  if ($('sig') && !d.noteFrom) $('sig').remove();
+  if (!d.sample) document.querySelectorAll('[data-sample]').forEach(el => el.remove());
+
+  /* ---------- build the moving parts ---------- */
+  document.querySelectorAll('[data-split]').forEach(el => {
+    const words = el.textContent.trim().split(/\s+/); el.textContent = '';
+    words.forEach((t, n) => {
+      const w = make('span', 'w'); w.style.setProperty('--n', n); w.append(make('span', '', t));
+      el.append(w, n < words.length - 1 ? ' ' : '');
+    });
+  });
+  let star = '';
+  for (let i = 0; i < 32; i++) { const r = i % 2 ? 41 : 49, a = i * Math.PI / 16; star += `${i ? 'L' : 'M'}${(r * Math.cos(a)).toFixed(1)} ${(r * Math.sin(a)).toFixed(1)}`; }
+  $('star').setAttribute('d', star + 'Z');
+  for (let i = 0; i < 6; i++) $('rows').append(make('p', '', (d.first + ' ').repeat(Math.max(4, Math.ceil(44 / (d.first.length + 1))) * 2)));
+
+  const SPOTS = [[5, 12, 54], [87, 10, 46], [-9, 37, 64], [95, 43, 60], [2, 79, 42], [91, 78, 54], [27, 87, 38], [56, 91, 44]];
+  const KINDS = ['half', 'ring', 'tri', 'dot', 'bar', 'half', 'ring', 'tri'];
+  document.querySelectorAll('.scene').forEach((s, n) => {
+    if (s.id === 's-title' || s.id === 's-cover') return;
+    const bg = getComputedStyle(s).backgroundColor, deco = make('div', 'deco'); deco.setAttribute('aria-hidden', 'true');
+    const cols = [PAL.pink, PAL.sun, PAL.mint, PAL.purple, PAL.sky].filter(c => {
+      const v = parseInt(c.slice(1), 16); return `rgb(${v >> 16}, ${v >> 8 & 255}, ${v & 255})` !== bg;
+    });
+    SPOTS.forEach(([x, y, size], i) => {
+      if (s.id === 's-env' && i === 4) return;                   // it would sit behind the hint
+      const e = make('i', KINDS[(i + n) % 8]);
+      for (const [k, v] of Object.entries({ x: x + '%', y: y + '%', s: size + 'px', c: cols[(i + n) % cols.length], t: 3 + (i * 7 + n) % 4 + 's' })) e.style.setProperty('--' + k, v);
+      deco.append(e);
+    });
+    s.prepend(deco);
+  });
+  if ($('crew')) ['You', ...d.crew].forEach((nm, i) => {
+    const e = make('span', 'pop', nm), c = [[PAL.ink, '#fff'], [PAL.sun], [PAL.mint], ['#fff'], [PAL.sky]][i % 5];
+    e.style.cssText = `--c:${c[0]};--t:${c[1] || PAL.ink};--r:${[-5, 4, -3, 6, -6][i % 5]}deg;--d:${600 + i * 190}ms`;
+    $('crew').append(e);
+  });
+  if ($('flips')) d.highlights.forEach((h, i) => {
+    const b = make('button', 'flip rise'), inner = make('span', 'inner'), a = make('span', 'face front'), z = make('span', 'face backf');
+    const c = [[PAL.purple, '#fff'], [PAL.pink], [PAL.mint]][i];
+    b.type = 'button'; b.style.cssText = `--d:${700 + i * 140}ms;--c:${c[0]};--t:${c[1] || PAL.ink}`;
+    a.append(make('span', '', `Moment ${i + 1}`), make('i', '', 'Tap me')); z.append(make('b', '', h.e || '⭐'), make('span', '', h.t));
+    b.setAttribute('aria-label', `Moment ${i + 1}, tap to turn over`);
+    b.addEventListener('click', ev => {
+      if (b.classList.contains('seen')) return;
+      b.classList.add('seen'); b.setAttribute('aria-label', h.t);
+      const r = b.getBoundingClientRect(); burst(r.left + r.width / 2, r.top + r.height / 2, 26, Math.PI * 2, 9, 0);
+      if (document.querySelectorAll('.flip.seen').length === d.highlights.length) { $('flipSay').textContent = 'All yours. Nicely done.'; later(500, () => party(false)); }
+    });
+    inner.append(a, z); b.append(inner); $('flips').append(b);
+  });
+
+  /* ---------- moving between screens ---------- */
+  const scenes = [...document.querySelectorAll('.scene')], ui = $('ui');
+  const bars = scenes.slice(1).map(() => { const i = make('i'), b = make('b'); i.append(b); $('bars').append(i); return b; });
+  let idx = -1, z = 1, run = 0, elapsed = 0, waiting = false, paused = false, held = false, last = 0;
+  const later = (ms, fn) => { const r = run; setTimeout(() => { if (r === run) fn(); }, reduced ? 0 : ms); };
+  function count(el, to, ms, done) {
+    const r = run, t0 = performance.now();
+    if (reduced) { el.textContent = num(to); if (done) done(); return; }
+    (function step(t) {
+      if (r !== run) return;
+      const p = Math.min(1, Math.max(0, (t - t0) / ms)); el.textContent = num(Math.round(to * (1 - Math.pow(1 - p, 3))));
+      if (p < 1) requestAnimationFrame(step); else if (done) done();
+    })(t0);
+  }
+  const enter = {
+    's-env'() { const e = $('env'); e.className = 'env sealed'; $('letter').getAnimations().forEach(a => a.cancel()); $('letter').style.transform = ''; state = 'sealed'; $('hint').textContent = 'Tap the seal to break it'; },
+    's-cover'() { party(true); },
+    's-mon'() {
+      waiting = true; $('monNum').hidden = true; $('opts').hidden = false; $('monAsk').hidden = false; $('monSay').textContent = ''; $('monKick').textContent = 'Quick one first';
+      const low = Math.max(1, Math.round(mondays * 0.6)), hi = Math.round(mondays * 1.45) + 2;
+      $('opts').replaceChildren(...[low, hi, mondays].sort((a, b) => (a * 7 % 5) - (b * 7 % 5) || a - b).map(n => {
+        const b = make('button', 'opt', num(n)); b.type = 'button';
+        b.addEventListener('click', () => {
+          if (n !== mondays) { b.classList.add('no'); b.disabled = true; $('monSay').textContent = n < mondays ? 'Nope, more than that!' : 'Ha, it only feels like that many.'; return; }
+          $('opts').hidden = true; $('monAsk').hidden = true; $('monNum').hidden = false; $('monKick').textContent = 'You got it'; $('monSay').textContent = '';
+          count($('monNum'), mondays, 1100, () => { $('monSay').textContent = 'Mondays. Every single one, conquered.'; party(true); waiting = false; });
+        });
+        return b;
+      }));
+    },
+    's-sun'() { $('dayNum').textContent = '0'; later(500, () => count($('dayNum'), days, 2900)); },
+    's-team'() {
+      const before = d.teamNow - d.after - 1, box = $('faces'); box.replaceChildren(); $('teamKick').textContent = 'The day you joined';
+      for (let i = 0; i < d.teamNow; i++) {
+        const s = document.createElementNS('http://www.w3.org/2000/svg', 'svg'), u = document.createElementNS('http://www.w3.org/2000/svg', 'use');
+        u.setAttribute('href', '#face'); s.append(u); s.setAttribute('class', 'pop ' + (i === before ? 'me' : i > before ? 'new' : ''));
+        s.style.setProperty('--d', (i < before ? 150 + i * 25 : i === before ? 750 : 1500 + (i - before) * Math.min(70, 1100 / d.after)) + 'ms');
+        if (i === before) later(1500, () => s.classList.add('done'));
+        box.append(s);
+      }
+      later(1500, () => { $('teamKick').textContent = 'And then…'; });
+      later(2700, () => { $('teamKick').textContent = 'Look at you now'; });
+    },
+    's-high'() { document.querySelectorAll('.flip').forEach((b, i) => { b.classList.remove('seen'); b.setAttribute('aria-label', `Moment ${i + 1}, tap to turn over`); }); $('flipSay').textContent = 'Tap each one to turn it over'; },
+    's-title'() {
+      const s = $('s-title'), p = $('reel'); s.classList.remove('won'); waiting = true; $('titleSay').textContent = ''; let n = 0;
+      (function roll() {
+        p.textContent = REEL[n % REEL.length]; p.classList.remove('tick'); void p.offsetWidth; p.classList.add('tick'); n++;
+        if (n < 20 && !reduced) later(70 + Math.pow(n, 2) * 0.9, roll);
+        else later(380, () => { p.textContent = d.title; s.classList.add('won'); $('titleSay').textContent = 'Use it in meetings. You earned it.'; party(true); waiting = false; });
+      })();
+    },
+    's-end'() { drawPoster(); party(true); later(1300, () => party(true)); }
+  };
+  function go(to, x, y) {
+    to = Math.max(0, Math.min(scenes.length - 1, to));
+    if (to === idx) return;
+    const prev = scenes[idx], cur = scenes[to], had = document.activeElement;
+    idx = to; run++; elapsed = 0; waiting = false;
+    scenes.forEach(s => { s.classList.remove('active'); s.inert = s !== cur; if (s !== prev && s !== cur) s.classList.remove('on'); });
+    cur.style.zIndex = ++z; cur.classList.add('on'); void cur.offsetWidth; cur.classList.add('active');
+    const cs = getComputedStyle(cur); ui.style.setProperty('--fg', cs.color); ui.style.setProperty('--bg', cs.backgroundColor);
+    ui.classList.toggle('show', idx > 0); ui.inert = idx === 0;
+    $('next').hidden = idx === scenes.length - 1; $('pause').hidden = idx === scenes.length - 1 || reduced;
+    bars.forEach((b, i) => { b.style.transform = `scaleX(${i < idx - 1 ? 1 : 0})`; });
+    if (!cur.dataset.auto && idx > 0) bars[idx - 1].style.transform = 'scaleX(1)';
+    if (prev && !reduced) {
+      const px = x == null ? innerWidth / 2 : x, py = y == null ? innerHeight / 2 : y, R = Math.hypot(innerWidth, innerHeight), r = run;
+      cur.animate([{ clipPath: `circle(0px at ${px}px ${py}px)` }, { clipPath: `circle(${R}px at ${px}px ${py}px)` }], { duration: 620, easing: 'cubic-bezier(.6,0,.3,1)' })
+        .finished.then(() => { if (r === run) prev.classList.remove('on'); }, () => {});
+    } else if (prev) prev.classList.remove('on');
+    if (enter[cur.id]) enter[cur.id]();
+    if (idx === 1 && had === $('env')) $('next').focus({ preventScroll: true });
+  }
+  function loop(t) {                                             // plays the story forward by itself
+    const dt = Math.min(100, t - last); last = t;
+    const dur = idx > 0 ? Number(scenes[idx].dataset.auto) : 0;
+    if (dur && !waiting && !paused && !held && !reduced && !document.hidden) {
+      elapsed += dt; bars[idx - 1].style.transform = `scaleX(${Math.min(1, elapsed / dur)})`;
+      if (elapsed >= dur) go(idx + 1);
+    }
+    requestAnimationFrame(loop);
+  }
+  requestAnimationFrame(loop);
+  function setPaused(v) {
+    paused = v; $('pause').setAttribute('aria-label', v ? 'Play' : 'Pause');
+    $('pauseIcon').setAttribute('d', v ? 'M4 1l14 9-14 9z' : 'M3 2h5v16H3zM12 2h5v16h-5z');
+  }
+  $('next').addEventListener('click', e => go(idx + 1, e.clientX || undefined, e.clientY || undefined));
+  $('back').addEventListener('click', e => go(idx - 1, e.clientX || undefined, e.clientY || undefined));
+  $('pause').addEventListener('click', () => setPaused(!paused));
+  $('replay').addEventListener('click', () => { setPaused(false); go(0); });
+
+  /* tap to move on, hold to pause */
+  let holdTimer = 0, wasHeld = false;
+  $('stage').addEventListener('pointerdown', () => { wasHeld = false; holdTimer = setTimeout(() => { held = wasHeld = true; }, 250); });
+  ['pointerup', 'pointercancel'].forEach(n => addEventListener(n, () => { clearTimeout(holdTimer); held = false; }));
+  $('stage').addEventListener('click', e => {
+    if (idx < 1 || wasHeld || e.target.closest('button')) return;
+    if (e.clientX < innerWidth * 0.28) return go(idx - 1, e.clientX, e.clientY);
+    if (scenes[idx].id === 's-mon' && waiting) { $('opts').classList.remove('nudge'); void $('opts').offsetWidth; $('opts').classList.add('nudge'); return; }
+    if (idx < scenes.length - 1) go(idx + 1, e.clientX, e.clientY);
+  });
+  addEventListener('keydown', e => {
+    if (idx < 1) return;
+    if (e.key === 'ArrowRight') go(idx + 1);
+    if (e.key === 'ArrowLeft') go(idx - 1);
+  });
+
+  /* ---------- the envelope: break the seal, then pull the card out ---------- */
+  const env = $('env'), letter = $('letter');
+  let state = 'sealed', from = 0, pull = 0, moved = false;
+  const H = () => env.offsetHeight, PEEK = 0.34, OUT = 0.82;
+  const place = p => { pull = p; letter.style.transform = `translateY(${-p * H()}px) rotate(${(p - PEEK) * -5}deg)`; };
+  function breakSeal() {
+    state = 'opening'; env.classList.remove('sealed'); env.classList.add('open');
+    const r = env.getBoundingClientRect(); burst(r.left + r.width / 2, r.top + r.height * 0.6, 34, Math.PI * 2, 9, 0);
+    letter.animate([{ transform: 'none' }, { transform: `translateY(${-PEEK * H()}px)` }], { duration: reduced ? 1 : 620, delay: reduced ? 0 : 260, easing: 'cubic-bezier(.2,1.4,.4,1)' })
+      .finished.then(() => { place(PEEK); state = 'ready'; $('hint').textContent = 'Now grab the card and pull it out ↑'; }, () => {});
+  }
+  function pullOut() {
+    if (state !== 'ready') return;
+    state = 'out'; env.classList.add('gone'); $('hint').textContent = '';
+    const r = env.getBoundingClientRect(), y = Math.max(90, r.top - r.height * 0.5);
+    letter.animate([{ transform: letter.style.transform }, { transform: `translateY(${-1.15 * H()}px) rotate(-7deg) scale(1.08)` }], { duration: reduced ? 1 : 300, easing: 'cubic-bezier(.2,.8,.3,1)', fill: 'forwards' })
+      .finished.then(() => { go(1, r.left + r.width / 2, y); }, () => {});
+  }
+  env.addEventListener('pointerdown', e => {
+    moved = false;
+    if (state !== 'ready') return;
+    from = e.clientY + pull * H(); env.classList.add('drag');
+    try { env.setPointerCapture(e.pointerId); } catch (err) { /* the drag still works without capture */ }
+  });
+  env.addEventListener('pointermove', e => {
+    if (state !== 'ready' || !env.classList.contains('drag')) return;
+    const p = (from - e.clientY) / H();
+    if (Math.abs(p - PEEK) * H() > 6) moved = true;
+    place(Math.max(0.2, p));
+    if (p >= OUT) { env.classList.remove('drag'); pullOut(); }
+  });
+  const letGo = () => {
+    if (!env.classList.contains('drag')) return;
+    env.classList.remove('drag');
+    if (state === 'ready' && moved) {
+      const at = letter.style.transform; place(PEEK);
+      letter.animate([{ transform: at }, { transform: letter.style.transform }], { duration: 420, easing: 'cubic-bezier(.2,1.6,.4,1)' });
+      $('hint').textContent = 'Almost! Pull a bit higher ↑';
+    }
+  };
+  env.addEventListener('pointerup', letGo); env.addEventListener('pointercancel', letGo);
+  env.addEventListener('click', () => { if (state === 'sealed') breakSeal(); else if (state === 'ready' && !moved) pullOut(); });
+
+  /* ---------- the keepsake picture ---------- */
+  async function drawPoster() {
+    const c = $('poster'), g = c.getContext('2d'), F = '"Plus Jakarta Sans",system-ui,sans-serif';
+    try { await document.fonts.load(`800 60px ${F}`); } catch (e) { /* falls back to the system font */ }
+    const text = (t, x, y, size, color, align = 'center', max = 920, weight = 800) => {
+      g.textAlign = align; g.fillStyle = color; let s = size;
+      do { g.font = `${weight} ${s}px ${F}`; s -= 2; } while (g.measureText(t).width > max && s > 18);
+      g.fillText(t, x, y);
+    };
+    const box = (x, y, w, h, r, color) => { g.fillStyle = color; g.beginPath(); g.roundRect(x, y, w, h, r); g.fill(); };
+    g.clearRect(0, 0, 1080, 1350); box(0, 0, 1080, 1350, 60, PAL.purple);
+    g.save(); g.beginPath(); g.roundRect(0, 0, 1080, 1350, 60); g.clip();
+    const cols = [PAL.pink, PAL.mint, PAL.sky, PAL.sun, PAL.white];
+    for (let i = 0; i < 46; i++) {                               // the same confetti every time, kept to the top
+      const x = (i * 397) % 1080, y = (i * 211) % 570; if (Math.abs(x - 540) < 285) continue;
+      g.save(); g.translate(x, y); g.rotate(i); g.fillStyle = cols[i % 5];
+      if (i % 3) g.fillRect(-13, -9, 26, 18); else { g.beginPath(); g.arc(0, 0, 12, 0, 7); g.fill(); } g.restore();
+    }
+    g.restore();
+    g.save(); g.translate(540, 330); g.rotate(-0.1); g.fillStyle = PAL.sun; g.beginPath();
+    for (let i = 0; i < 32; i++) { const r = i % 2 ? 215 : 258, a = i * Math.PI / 16; g.lineTo(r * Math.cos(a), r * Math.sin(a)); } g.fill();
+    text(String(d.years), 0, 72, 270, PAL.ink, 'center', 330); text(f.yearWord, 0, 142, 62, PAL.ink); g.restore();
+    text(d.name, 540, 702, 92, '#fff');
+    text(['K-Brands', d.team].filter(Boolean).join(' · '), 540, 758, 38, '#fff', 'center', 900, 700);
+    const tiles = [];
+    if (days) tiles.push([num(days), 'days'], [num(mondays), 'Mondays conquered'], [f.kmShort, 'km round the sun']);
+    if (d.after) tiles.push([String(d.after), 'joined after me']);
+    tiles.forEach(([a, b], i) => {
+      const wide = tiles.length % 2 && i === tiles.length - 1, x = 70 + (i % 2) * 480, y = 810 + Math.floor(i / 2) * 178, w = wide ? 940 : 460;
+      box(x, y, w, 160, 34, PAL.ink); text(a, x + w / 2, y + 84, 66, PAL.sun, 'center', w - 50); text(b, x + w / 2, y + 130, 32, '#fff', 'center', w - 50, 700);
+    });
+    const ty = 810 + Math.ceil(tiles.length / 2) * 178;
+    if (d.title) { box(70, ty, 940, 106, 34, PAL.sun); text(d.title, 540, ty + 72, 54, PAL.ink, 'center', 880); }
+    if (endDate) text(`Happy work anniversary · ${endDate}`, 540, 1324, 28, '#fff', 'center', 940, 700);
+    c.setAttribute('aria-label', `${d.name}, ${d.years} ${f.yearWord} at K-Brands. ` + tiles.map(t => t.join(' ')).join(', ') + (d.title ? `. ${d.title}` : ''));
+  }
+  $('save').addEventListener('click', () => $('poster').toBlob(b => {
+    const a = make('a'); a.href = URL.createObjectURL(b); a.download = `${d.first.replace(/[^\p{L}\p{N}]+/gu, '-')}-K-Brands-${d.years}-${f.yearWord}.png`;
+    a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 4000); party(false);
+  }, 'image/png'));
+
+  go(0);
+}
+
+if (DATA) start(DATA); else brokenLink();
+</script>
+</body>
+</html>
