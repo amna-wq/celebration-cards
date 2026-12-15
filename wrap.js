@@ -148,9 +148,9 @@ export function pullable(el, { ready, dir, size, rest, min, out, place, done, al
 }
 
 /* ---------- the self-playing story ----------
-   enter[id](): runs each time that screen appears. nudge[id](): a tap on the
+   enter[id](): runs each time that screen appears. leave[id](): when it goes. nudge[id](): a tap on the
    background while the screen still waits for the person. */
-export function story({ enter = {}, nudge = {} }) {
+export function story({ enter = {}, leave = {}, nudge = {} }) {
   const scenes = [...document.querySelectorAll('.scene')], ui = $('ui');
   const bars = scenes.slice(1).map(() => { const i = make('i'), b = make('b'); i.append(b); $('bars').append(i); return b; });
   let idx = -1, z = 1, run = 0, elapsed = 0, paused = false, held = false, last = 0;
@@ -170,6 +170,7 @@ export function story({ enter = {}, nudge = {} }) {
     to = Math.max(0, Math.min(scenes.length - 1, to));
     if (to === idx) return;
     const prev = scenes[idx], cur = scenes[to], had = document.activeElement;
+    if (prev && leave[prev.id]) leave[prev.id]();
     idx = to; run++; elapsed = 0; st.waiting = false;
     scenes.forEach(s => { s.classList.remove('active'); s.inert = s !== cur; if (s !== prev && s !== cur) s.classList.remove('on'); });
     cur.style.zIndex = ++z; cur.classList.add('on'); void cur.offsetWidth; cur.classList.add('active');

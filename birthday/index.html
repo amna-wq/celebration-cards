@@ -10,7 +10,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Caveat:wght@700&family=Plus+Jakarta+Sans:wght@500;700;800&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="../wrap.css?v=1">
+<link rel="stylesheet" href="../wrap.css?v=2">
 <style>
 /* ---------- 0. the present ---------- */
 #s-gift{--bg:var(--pink);--fg:var(--ink)}
@@ -71,24 +71,74 @@
 .club div{display:grid;justify-items:center;gap:6px;font-weight:800;font-size:clamp(17px,2.5vh,22px);letter-spacing:-.02em}
 .club svg{width:clamp(70px,min(20vw,12vh),104px);height:auto;overflow:visible;color:var(--c);--hat:var(--h);--eye:var(--e)}
 
-/* ---------- 5. scratch ---------- */
+/* ---------- 5. the pass: pick one, scratch it, use it ---------- */
 #s-pass{--bg:var(--purple);--fg:#fff}
-.ticket{position:relative;width:min(440px,100%);height:clamp(170px,27vh,230px);border-radius:24px;background:var(--sun);color:var(--ink);display:grid;place-items:center;
-  padding:22px 34px;touch-action:none;overflow:hidden;cursor:grab;
-  -webkit-mask:radial-gradient(circle 17px at 0 50%,transparent 98%,#000) 0 0/51% 100% no-repeat,radial-gradient(circle 17px at 100% 50%,transparent 98%,#000) 100% 0/51% 100% no-repeat;
-  mask:radial-gradient(circle 17px at 0 50%,transparent 98%,#000) 0 0/51% 100% no-repeat,radial-gradient(circle 17px at 100% 50%,transparent 98%,#000) 100% 0/51% 100% no-repeat}
-.ticket p{font-weight:800;font-size:clamp(23px,min(6.6vw,4vh),33px);line-height:1.1;letter-spacing:-.03em;text-wrap:balance}
-.ticket canvas{position:absolute;inset:0;width:100%;height:100%;transition:opacity .45s}
+.passbox{width:100%;min-height:clamp(224px,37vh,300px);display:grid;place-items:center}
+.picks{display:flex;justify-content:center;margin-top:1vh}
+.pick{width:clamp(96px,min(28vw,20vh),150px);aspect-ratio:5/7;margin:0 -7px;border-radius:20px;background:var(--c);color:var(--ink);font-weight:800;
+  font-size:clamp(50px,min(15vw,10vh),84px);display:grid;place-items:center;box-shadow:0 7px 0 var(--ink);transform:rotate(var(--r)) translateY(var(--y));transition:transform .25s var(--pop)}
+.pick:hover,.pick:focus-visible{transform:rotate(0) translateY(-14px) scale(1.06);z-index:2}
+.pick i{font-style:normal;animation:bob 1.3s ease-in-out infinite alternate;animation-delay:var(--bd)}
+.picks.nudge .pick i{animation:shake .4s}
+.ticket{position:relative;width:min(460px,100%);height:clamp(224px,37vh,300px);border-radius:24px;background:var(--sun);color:var(--ink);display:grid;grid-template-rows:auto 1fr auto;
+  touch-action:none;overflow:hidden;cursor:grab;animation:pop .55s var(--pop) forwards;
+  -webkit-mask:radial-gradient(circle 15px at 0 50%,transparent 98%,#000) 0 0/51% 100% no-repeat,radial-gradient(circle 15px at 100% 50%,transparent 98%,#000) 100% 0/51% 100% no-repeat;
+  mask:radial-gradient(circle 15px at 0 50%,transparent 98%,#000) 0 0/51% 100% no-repeat,radial-gradient(circle 15px at 100% 50%,transparent 98%,#000) 100% 0/51% 100% no-repeat}
+.tk-top,.tk-foot{display:flex;justify-content:space-between;align-items:center;font-weight:800;font-size:15px;padding:12px 22px}
+.tk-foot{min-height:52px}
+.win{position:relative;margin:0 22px;border-radius:14px;overflow:hidden;background:#fff;display:grid;place-items:center;padding:8px 14px}
+.win strong{display:block;font-weight:800;font-size:clamp(24px,min(7vw,4.2vh),36px);line-height:1.02;letter-spacing:-.035em;color:var(--purple)}
+.win p{font-weight:700;font-size:clamp(15px,min(4.2vw,2.4vh),19px);line-height:1.28;margin-top:.5em;text-wrap:balance}
+.win canvas{position:absolute;inset:0;width:100%;height:100%;transition:opacity .4s}
 .ticket.done canvas{opacity:0}
 .ticket.nudge{animation:shake .4s}
+.stamp{position:absolute;right:20px;bottom:10px;font-weight:800;font-size:clamp(20px,5.4vw,25px);letter-spacing:-.02em;padding:.22em .6em .3em;border-radius:10px;background:var(--pink);color:var(--ink);
+  box-shadow:inset 0 0 0 3px var(--ink);opacity:0}
+.ticket.done .stamp{animation:slam .4s cubic-bezier(.5,0,.8,.4) .3s forwards}
+@keyframes slam{from{opacity:0;transform:scale(3.4) rotate(14deg)}to{opacity:1;transform:rotate(-6deg)}}
 
-/* ---------- 6. wishes ---------- */
+/* ---------- 6. play the pass ---------- */
+#s-show{--bg:var(--ink);--fg:#fff;padding:0}
+#arena{position:absolute;inset:0;width:100%;height:100%;z-index:1;touch-action:none;cursor:pointer}
+.hud{position:absolute;inset:66px 18px 100px;width:auto;max-width:none;z-index:2;display:flex;flex-direction:column;align-items:center;justify-content:space-between;text-align:center;pointer-events:none}
+.hud > div{display:grid;justify-items:center;gap:10px;max-width:100%}
+.hud button{pointer-events:auto}
+.hud .sub{max-width:min(30ch,100%);text-shadow:0 0 12px var(--ink),0 0 5px var(--ink)}
+.hud h2{text-shadow:0 0 16px var(--ink)}
+.meter{width:min(300px,64vw);height:12px;border-radius:99px;background:rgba(255,255,255,.24);overflow:hidden}
+.meter i{display:block;height:100%;background:var(--sun);border-radius:99px;transform-origin:left;transform:scaleX(0)}
+.hudbtns{display:flex!important;flex-wrap:wrap;justify-content:center}
+.tapme{position:absolute;left:50%;top:50%;width:110px;height:110px;margin:-55px;border-radius:50%;display:grid;place-items:center;font-size:50px;z-index:2;pointer-events:none}
+.tapme[hidden]{display:none}
+.tapme::before,.tapme::after{content:"";position:absolute;inset:0;border-radius:50%;border:4px solid var(--sun);animation:ping 1.8s ease-out infinite}
+.tapme::after{animation-delay:.9s}
+@keyframes ping{from{transform:scale(.6);opacity:1}to{transform:scale(1.7);opacity:0}}
+.btn.sunny{background:var(--sun);color:var(--ink)}
+.btn.white{background:#fff;color:var(--ink)}
+
+/* ---------- 7. the team notice ---------- */
+#s-team{--bg:var(--pink);--fg:var(--ink)}
+.notice{position:relative;width:min(470px,100%);background:#fff;border-radius:22px;box-shadow:0 9px 0 var(--ink);padding:24px 20px 26px;text-align:left;--r:-1.5deg}
+.notice::before{content:"";position:absolute;left:50%;top:-13px;width:26px;height:26px;margin-left:-13px;border-radius:50%;background:var(--purple);box-shadow:inset -4px -4px 0 #5E10C4}
+.notice ol{list-style:none;padding:0;display:grid;gap:14px;counter-reset:r}
+.notice li{display:grid;grid-template-columns:36px 1fr;gap:12px;align-items:center;font-weight:700;font-size:clamp(16px,min(4.4vw,2.5vh),20px);line-height:1.28;counter-increment:r}
+.notice li::before{content:counter(r);width:36px;height:36px;border-radius:50%;background:var(--ink);color:#fff;display:grid;place-items:center;font-weight:800;font-size:17px}
+
+/* ---------- 8. wishes ---------- */
 #s-wish{--bg:var(--cream);--fg:var(--ink)}
 .notes{display:flex;flex-wrap:wrap;justify-content:center;gap:14px;width:100%;margin-top:1.4vh}
 .notes blockquote{flex:1 1 42%;max-width:270px;min-width:136px;padding:16px 15px 14px;background:var(--c);color:var(--t,var(--ink));text-align:left;display:flex;flex-direction:column;
   justify-content:space-between;gap:10px;border-radius:4px 4px 26px 4px}
 .notes p{font-family:Caveat,"Segoe Print",cursive;font-weight:700;font-size:clamp(21px,min(6vw,3.4vh),28px);line-height:1.08}
 .notes cite{font-style:normal;font-weight:800;font-size:14px}
+
+/* ---------- 9. the CEO's wish ---------- */
+#s-ceo{--bg:#6A12D9;--fg:#fff}
+.letterhead{position:relative;width:min(500px,100%);background:#fff;color:var(--ink);border-radius:22px;box-shadow:0 10px 0 var(--ink);padding:30px 26px 34px;display:flex;flex-direction:column;gap:18px;--r:1deg}
+.letterhead .sig{align-self:flex-start;line-height:1.3;text-align:left}
+.letterhead .sig small{display:block;font-weight:700;font-size:14px}
+.wax{position:absolute;right:20px;bottom:-20px;width:78px;height:78px;border-radius:50%;background:var(--sun);color:var(--ink);display:grid;place-items:center;font-weight:800;font-size:36px;
+  box-shadow:inset 0 0 0 6px #FFDF80,0 5px 0 var(--ink)}
 
 #s-end{--bg:var(--sky);--fg:var(--ink);padding-bottom:28px}
 </style>
@@ -165,12 +215,38 @@
     </div>
   </section>
 
-  <section class="scene" id="s-pass" data-auto="4400">
+  <section class="scene" id="s-pass">
     <div class="in">
-      <h2 data-split>Scratch your birthday pass</h2>
-      <div class="ticket" id="ticket" data-grab><p data-f="pass" id="passText"></p><canvas id="foil" aria-hidden="true"></canvas></div>
+      <h2 id="passAsk">Pick your birthday pass</h2>
+      <div class="passbox">
+        <div class="picks" id="picks"></div>
+        <div class="ticket" id="ticket" data-grab hidden>
+          <div class="tk-top"><span>Birthday pass</span><span data-f="passNo"></span></div>
+          <div class="win"><div id="passText"><strong id="passName"></strong><p id="passRule"></p></div><canvas id="foil" aria-hidden="true"></canvas></div>
+          <div class="tk-foot"><span data-f="name"></span></div>
+          <span class="stamp" aria-hidden="true">Activated</span>
+        </div>
+      </div>
       <p class="sub" id="passSay" aria-live="polite" style="min-height:1.5em"></p>
-      <div class="cakefoot"><button class="quiet" id="reveal" type="button">Reveal it for me</button></div>
+      <div class="cakefoot"><button class="quiet" id="reveal" type="button">Reveal it for me</button><button class="btn white" id="use" type="button">Use it now</button></div>
+    </div>
+  </section>
+
+  <section class="scene" id="s-show">
+    <canvas id="arena" data-grab aria-hidden="true"></canvas>
+    <span class="tapme" id="showHint" aria-hidden="true" hidden>👆</span>
+    <div class="in hud">
+      <div><h2 id="showTitle" aria-live="polite"></h2><p class="sub" id="showSay" aria-live="polite"></p><div class="meter"><i id="showMeter"></i></div></div>
+      <div class="hudbtns"><button class="btn sunny" id="showMain" type="button"></button><button class="btn white" id="showCopy" type="button">Copy for the team chat</button></div>
+    </div>
+  </section>
+
+  <section class="scene" id="s-team">
+    <div class="in">
+      <h2 data-split>Official notice</h2>
+      <p class="sub rise" style="--d:350ms" id="ruleSay" aria-live="polite"></p>
+      <div class="notice pop" style="--d:550ms"><ol id="rules"></ol></div>
+      <div class="cakefoot rise" style="--d:1900ms;margin-top:1.6vh"><button class="btn" id="copyRules" type="button">Copy for the team chat</button></div>
     </div>
   </section>
 
@@ -179,6 +255,18 @@
       <span class="sample" data-sample>Sample text</span>
       <h2 data-split>From your team</h2>
       <div class="notes" id="notes"></div>
+    </div>
+  </section>
+
+  <section class="scene" id="s-ceo">
+    <div class="in">
+      <span class="sample" data-sample>Sample text</span>
+      <h2 data-split>And one from the CEO</h2>
+      <div class="letterhead pop" style="--d:450ms">
+        <p class="hand" data-split data-f="ceo"></p>
+        <p class="sig"><span data-f="ceoFrom"></span><small>CEO, K-Brands</small></p>
+        <span class="wax" aria-hidden="true">K</span>
+      </div>
     </div>
   </section>
 
@@ -205,16 +293,25 @@
 /* Birthday card. The engine, and how a link carries a person, is in wrap.js.
    Never an age or a birth year: only the day and month are ever shown. */
 import { $, PAL, make, word, cap, str, list, isDate, day, reduced, loadCard, who, brokenLink, burst, burstAt, party, fill, dropIf, splitWords,
-  marquee, decorate, pullable, story, shake, posterKit, saveButton } from '../wrap.js?v=1';
+  marquee, decorate, pullable, story, shake, posterKit, saveButton } from '../wrap.js?v=2';
+import { SHOWS, runShow } from './show.js?v=2';
 
-const SAMPLE = { name: 'Sam Sample', first: 'Sam', team: 'Sample team', date: '2026-06-15', club: ['Robin', 'Alex'],
-  wishes: [{ t: 'A wish from a teammate goes here.', f: 'Robin' }, { t: 'And another one here.', f: 'Alex' }], sample: true };
+const SAMPLE = { name: 'Sam Sample', first: 'Sam', team: 'Creative', date: '2026-06-15', club: ['Robin', 'Alex'],
+  wishes: [{ t: 'A wish from a teammate goes here.', f: 'Robin' }, { t: 'And another one here.', f: 'Alex' }], ceo: { t: "The CEO's wish goes here.", f: 'The CEO' }, sample: true };
 const WISHES = ['Five-star\nreviews', 'Better\ncoffee', 'Shorter\nMondays', 'Fast\nWi-Fi', 'More\ncake'];
-/* Harmless fun only: nothing here promises time off, money or a favour from a manager. */
-const PASSES = ['One extra slice of cake, no questions asked', 'One song request in the team chat', 'One terrible joke in the team chat. Everyone has to laugh.', 'Bragging rights until midnight'];
+/* Today's rules for the person's own team, named as in Sage HR ({n} = first name).
+   Harmless fun only: nothing here promises time off, money or a manager's favour. */
+const RULES = {
+  'Creative': ['Nobody says "make the logo bigger".', "Everyone sends one emoji in {n}'s favourite colour.", 'Any file may be called final_final_v9.'],
+  'Finance': ["Nobody counts {n}'s slices of cake.", '{n} scores every joke out of 10. The numbers are final.', 'One slice may be rounded up to two.'],
+  'Supply Chain': ["{n}'s cake ships first. No customs.", 'One snack is declared out of stock. We all mourn it.', '{n} gets live updates on the cake all day.'],
+  'Product & Brand': ['{n} wins the Buy Box in one friendly debate.', 'Every birthday wish comes with a star rating.', '{n} is the best seller in the category "Today".'],
+  'Business Operations': ['{n} picks the emoji of the day. Everyone uses it once.', 'Anything odd {n} does today is a feature, not a bug.', 'One friendly message gets answered with only a GIF.'],
+  'Management': ['One completely useless idea gets approved.', '{n} explains the day in five emojis. The team guesses.', '{n} tells one terrible joke. Laughing is policy.']
+};
 
 const d = loadCard(raw => ({
-  ...who(raw), date: isDate(raw.date) ? raw.date : '', club: list(raw.club, 7).map(n => str(n, 18)).filter(Boolean), pass: str(raw.pass, 70),
+  ...who(raw), date: isDate(raw.date) ? raw.date : '', ceo: str(raw.ceo && raw.ceo.t, 240), ceoFrom: str(raw.ceo && raw.ceo.f, 40), club: list(raw.club, 7).map(n => str(n, 18)).filter(Boolean),
   wishes: list(raw.wishes, 4).map(w => ({ t: str(w && w.t, 110), f: str(w && w.f, 30) })).filter(w => w.t)
 }), SAMPLE);
 
@@ -222,15 +319,17 @@ if (d) start(); else brokenLink($('giftTitle'), $('gift'));
 
 function start() {
   const when = d.date ? Date.parse(d.date) : 0, month = when ? day(when, { month: 'long' }) : '', dayMonth = when ? day(when, { day: 'numeric', month: 'long' }) : '';
-  const f = { first: d.first, pass: d.pass || PASSES[(when ? new Date(when).getUTCDate() : 0) % PASSES.length] };
+  const f = { first: d.first, name: d.name, ceo: d.ceo, ceoFrom: d.ceoFrom, passNo: when ? 'No. ' + d.date.slice(8) + d.date.slice(5, 7) : '' };
+  let pass = SHOWS[0], result = '', stopShow = null;              // result: what they did with the pass, for the picture
+  const rules = (RULES[d.team] || []).map(t => t.replaceAll('{n}', d.first));
   if (d.club.length && month) {
     f.clubLine = `The ${month} birthday club`;
     f.clubSub = `${cap(word(d.club.length + 1))} of you share the month. That's a lot of cake.`;
   }
   document.title = `Happy birthday, ${d.first}!`;
-  dropIf('s-club', !f.clubLine); dropIf('s-wish', !d.wishes.length);
+  dropIf('s-club', !f.clubLine); dropIf('s-wish', !d.wishes.length); dropIf('s-ceo', !d.ceo); dropIf('s-team', !rules.length); dropIf('s-show', reduced);   // the shows are all movement
   fill(f, d.sample);
-  splitWords(); marquee($('rows'), 'Happy birthday'); decorate(['s-cover']);
+  splitWords(); marquee($('rows'), 'Happy birthday'); decorate(['s-cover', 's-show']);
 
   [[4, 15, PAL.pink], [17, 10, PAL.mint], [31, 8, PAL.sky], [64, 9, PAL.purple], [78, 13, PAL.pink], [90, 11, PAL.sky]].forEach(([x, s, c], i) => {
     const b = make('i'); b.style.cssText = `--x:${x}%;--s:${s}vh;--c:${c};--t:${7 + (i * 5) % 4}s;--d:${-(i * 1.7)}s`; $('sky').append(b);
@@ -276,29 +375,49 @@ function start() {
   function layFoil() {
     const w = foil.clientWidth, h = foil.clientHeight, r = Math.min(devicePixelRatio || 1, 2);
     foil.width = w * r; foil.height = h * r; fx.setTransform(r, 0, 0, r, 0, 0); fx.globalCompositeOperation = 'source-over';
-    fx.fillStyle = PAL.ink; fx.fillRect(0, 0, w, h); fx.save(); fx.translate(w / 2, h / 2); fx.rotate(-0.16); fx.fillStyle = 'rgba(255,255,255,.2)';
-    fx.font = '800 22px "Plus Jakarta Sans",system-ui,sans-serif'; fx.textAlign = 'center';
-    for (let y = -160; y <= 160; y += 34) fx.fillText('scratch here   scratch here   scratch here   scratch here', (y / 34 % 2) * 60, y);
+    const g = fx.createLinearGradient(0, 0, w, h); [PAL.sky, PAL.mint, PAL.sun, PAL.pink, PAL.purple].forEach((c, i) => g.addColorStop(i / 4, c));
+    fx.fillStyle = g; fx.fillRect(0, 0, w, h); fx.save(); fx.translate(w / 2, h / 2); fx.rotate(-0.16); fx.fillStyle = 'rgba(27,11,59,.8)';
+    fx.font = '800 21px "Plus Jakarta Sans",system-ui,sans-serif'; fx.textAlign = 'center';
+    for (let y = -170; y <= 170; y += 34) fx.fillText('scratch me ✦ scratch me ✦ scratch me ✦ scratch me ✦ scratch me', (y / 34 % 2) * 60, y);
     fx.restore(); spots = new Set(); lastXY = null;
+  }
+  function pickPass(p) {
+    pass = p; result = ''; $('passName').textContent = `${p.icon} ${p.name}`; $('passRule').textContent = p.line; $('passText').setAttribute('aria-hidden', 'true');
+    $('picks').hidden = true; $('ticket').hidden = false; $('reveal').hidden = false; layFoil();
+    $('passAsk').textContent = 'Now scratch it'; $('passSay').textContent = 'Rub it with your finger or mouse';
   }
   function shown() {
     if (!st.waiting) return;
-    $('ticket').classList.add('done'); $('reveal').hidden = true; $('passText').removeAttribute('aria-hidden');
-    $('passSay').textContent = 'Valid today only. Use it wisely.'; burstAt($('ticket'), 50); st.waiting = false;
+    st.waiting = false; $('ticket').classList.add('done'); $('reveal').hidden = true; $('use').hidden = reduced; $('passText').removeAttribute('aria-hidden');
+    $('passAsk').textContent = 'Power unlocked'; $('passSay').textContent = reduced ? 'Valid until midnight.' : 'Valid until midnight. So, right now?';
+    burstAt($('ticket'), 50); st.later(680, () => party(true));
   }
   const scratch = e => {
-    if (!st.waiting || (e.pointerType !== 'touch' && !e.buttons)) { lastXY = null; return; }
+    if (!st.waiting || $('ticket').hidden || (e.pointerType !== 'touch' && !e.buttons)) { lastXY = null; return; }
     const r = foil.getBoundingClientRect(), x = e.clientX - r.left, y = e.clientY - r.top, [px, py] = e.type === 'pointerdown' || !lastXY ? [x, y] : lastXY;
-    fx.globalCompositeOperation = 'destination-out'; fx.lineWidth = 46; fx.lineCap = 'round'; fx.beginPath(); fx.moveTo(px, py); fx.lineTo(x + 0.1, y); fx.stroke(); lastXY = [x, y];
-    const n = Math.ceil(Math.hypot(x - px, y - py) / 12) || 1;     // which parts of the ticket have been rubbed
+    fx.globalCompositeOperation = 'destination-out'; fx.lineWidth = 44; fx.lineCap = 'round'; fx.beginPath(); fx.moveTo(px, py); fx.lineTo(x + 0.1, y); fx.stroke(); lastXY = [x, y];
+    burst(e.clientX, e.clientY, 1, Math.PI * 2, 5, 0);             // crumbs of foil
+    const n = Math.ceil(Math.hypot(x - px, y - py) / 12) || 1;     // which parts have been rubbed
     for (let i = 0; i <= n; i++) for (const o of [-14, 14]) {
-      const gx = Math.floor((px + (x - px) * i / n) / r.width * 10), gy = Math.floor((py + (y - py) * i / n + o) / r.height * 6);
-      if (gx >= 0 && gx < 10 && gy >= 0 && gy < 6) spots.add(gx + gy * 10);
+      const gx = Math.floor((px + (x - px) * i / n) / r.width * 10), gy = Math.floor((py + (y - py) * i / n + o) / r.height * 5);
+      if (gx >= 0 && gx < 10 && gy >= 0 && gy < 5) spots.add(gx + gy * 10);
     }
     if (spots.size >= 30) shown();
   };
   $('ticket').addEventListener('pointerdown', scratch); $('ticket').addEventListener('pointermove', scratch);
   $('reveal').addEventListener('click', shown);
+  $('use').addEventListener('click', () => $('next').click());
+
+  /* ---------- the team notice ---------- */
+  if ($('s-team')) {
+    const team = d.team === 'Management' ? 'For Management' : `For the ${d.team} team`; $('ruleSay').textContent = `${team}. Today only.`;
+    rules.forEach((t, i) => { const li = make('li', 'rise', ''); li.append(make('span', '', t)); li.style.setProperty('--d', 900 + i * 330 + 'ms'); $('rules').append(li); });
+    $('copyRules').addEventListener('click', async () => {
+      const text = `📌 Official birthday notice. ${team}, today only:\n` + rules.map((t, i) => `${i + 1}. ${t}`).join('\n');
+      try { await navigator.clipboard.writeText(text); $('ruleSay').textContent = 'Copied! Now paste it in the team chat.'; burstAt($('copyRules'), 20); }
+      catch (e) { $('ruleSay').textContent = 'Your browser blocked the copy.'; }
+    });
+  }
 
   /* ---------- what each screen does when it appears ---------- */
   const st = story({
@@ -323,12 +442,23 @@ function start() {
         }));
       },
       's-pass'() {
-        st.waiting = true; $('ticket').classList.remove('done'); $('reveal').hidden = false; $('passSay').textContent = 'Rub it with your finger or mouse';
-        $('passText').setAttribute('aria-hidden', 'true'); layFoil();
+        st.waiting = true; $('ticket').hidden = true; $('ticket').classList.remove('done'); $('reveal').hidden = $('use').hidden = true; $('picks').hidden = false;
+        $('passAsk').textContent = 'Pick your birthday pass'; $('passSay').textContent = 'One of these unlocks today.';
+        const deal = SHOWS.map(p => [Math.random(), p]).sort((a, b) => a[0] - b[0]).map(x => x[1]);   // shuffled each time
+        $('picks').replaceChildren(...deal.map((p, i) => {
+          const b = make('button', 'pick'); b.type = 'button'; b.setAttribute('aria-label', `Mystery pass ${i + 1}`); b.append(make('i', '', '?'));
+          const mid = (deal.length - 1) / 2; b.style.cssText = `--c:${[PAL.pink, PAL.sun, PAL.mint][i]};--r:${(i - mid) * 9}deg;--y:${Math.abs(i - mid) * 10}px;--bd:${-i * 400}ms`;
+          b.addEventListener('click', () => { burstAt(b, 24); pickPass(p); });
+          return b;
+        }));
+      },
+      's-show'() {
+        stopShow = runShow(pass.id, $('arena'), { title: $('showTitle'), say: $('showSay'), meter: $('showMeter'), main: $('showMain'), copy: $('showCopy'), hint: $('showHint') }, d.first, r => { result = r; });
       },
       's-end'() { drawPoster(); party(true); st.later(1300, () => party(true)); }
     },
-    nudge: { 's-pop': () => shake($('balloons')), 's-pass': () => shake($('ticket')), 's-cake': () => {} }
+    leave: { 's-show': () => { if (stopShow) stopShow(); stopShow = null; } },
+    nudge: { 's-pop': () => shake($('balloons')), 's-pass': () => shake($('ticket').hidden ? $('picks') : $('ticket')), 's-cake': () => {} }
   });
 
   /* ---------- the present: pull the ribbon, off comes the lid ---------- */
@@ -361,9 +491,9 @@ function start() {
     text(['K-Brands', d.team].filter(Boolean).join(' · '), 540, 918, 38, '#fff', { max: 900, weight: 700 });
     let y = 964;
     if (f.clubLine) { const all = ['Me', ...d.club]; box(70, y, 940, 146, 34, PAL.ink); text(f.clubLine, 540, y + 62, 46, PAL.sun, { max: 880 }); text(`${all.slice(0, -1).join(', ')} and ${all.at(-1)}`, 540, y + 112, 34, '#fff', { max: 880, weight: 700 }); y += 164; }
-    box(70, y, 940, 146, 34, PAL.sun); text('My birthday pass', 540, y + 52, 30, PAL.ink, { weight: 700 }); text(f.pass, 540, y + 108, 44, PAL.ink, { max: 880 });
+    box(70, y, 940, 146, 34, PAL.sun); text(`${pass.icon} ${pass.name}`, 540, y + 64, 48, PAL.ink, { max: 880 }); text(result || pass.line, 540, y + 114, 32, PAL.ink, { max: 880, weight: 700 });
     if (dayMonth) text(dayMonth, 540, 1320, 30, '#fff', { weight: 700 });
-    c.setAttribute('aria-label', `Happy birthday ${d.name}. Birthday pass: ${f.pass}`);
+    c.setAttribute('aria-label', `Happy birthday ${d.name}. Birthday pass: ${pass.name}. ${result || pass.line}`);
   }
   saveButton($('save'), $('poster'), `${d.first}-birthday-K-Brands.png`);
   st.go(0);
