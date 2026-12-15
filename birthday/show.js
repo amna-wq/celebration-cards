@@ -1,6 +1,6 @@
 /* The three birthday passes. Each one unlocks something to play, full screen.
    runShow() starts one and returns a function that stops it. */
-import { PAL, burst, party, word, cap } from '../wrap.js?v=2';
+import { PAL, burst, party, word, cap } from '../wrap.js?v=3';
 
 export const SHOWS = [
   { id: 'cake', icon: '🍰', name: 'Cake Rush', line: 'Eat as much cake as you can in 10 seconds.' },

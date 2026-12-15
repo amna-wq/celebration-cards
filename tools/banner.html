@@ -1,0 +1,103 @@
+<!doctype html>
+<!-- Draws the looping picture on the Chat card. frame(kind, t) paints one moment, t from 0 to 1.
+     t = 0 is the open present / open envelope, so an app that shows only the first frame still gets the good one. -->
+<meta charset="utf-8">
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@800&display=block" rel="stylesheet">
+<canvas id="c" width="800" height="440"></canvas>
+<script>
+const W = 800, H = 440, T = 4.8, POP = 3.95, c = document.getElementById('c'), g = c.getContext('2d');
+const P = { purple: '#8E24FF', ink: '#1B0B3B', pink: '#FF5FA2', sun: '#FFC928', mint: '#22D6A4', sky: '#6C9BFF', white: '#FFFFFF', cream: '#FFF4E2' };
+const clamp = x => Math.max(0, Math.min(1, x)), mix = (a, b, k) => a + (b - a) * k, span = (t, a, b) => clamp((t - a) / (b - a));
+const inOut = k => k < .5 ? 2 * k * k : 1 - Math.pow(-2 * k + 2, 2) / 2, back = k => 1 + 2.9 * Math.pow(k - 1, 3) + 1.9 * Math.pow(k - 1, 2);
+let seed = 7; const rnd = (a, b) => { seed = (seed * 16807) % 2147483647; return a + (b - a) * (seed / 2147483647); };
+const at = (x, y, r, s, fn) => { g.save(); g.translate(x, y); g.rotate(r); Array.isArray(s) ? g.scale(...s) : g.scale(s, s); fn(); g.restore(); };
+const box = (x, y, w, h, r, f) => { g.fillStyle = f; g.beginPath(); g.roundRect(x, y, w, h, r); g.fill(); };
+const shape = (d, f) => { g.fillStyle = f; g.fill(new Path2D(d)); };
+const ball = (x, y, r, f) => { g.fillStyle = f; g.beginPath(); g.arc(x, y, r, 0, 7); g.fill(); };
+
+/* how open it is: 1 open, 0 shut. Shuts at 2.5 s, shakes, pops at POP and is open again when the loop restarts. */
+const openness = s => s >= POP ? back(span(s, POP, POP + .42)) : 1 - inOut(span(s, 2.45, 2.8));
+const rattle = s => { const a = span(s, 2.95, 3.3), b = span(s, 3.4, 3.85), w = a > 0 && a < 1 ? a : b > 0 && b < 1 ? b : 0; return w ? Math.sin(w * Math.PI * 5) * Math.sin(w * Math.PI) : 0; };
+const squash = s => Math.sin(span(s, POP - .12, POP + .08) * Math.PI);
+
+const bits = Array.from({ length: 74 }, () => ({ a: rnd(-2.75, -.4), v: rnd(330, 800), r: rnd(0, 6), w: rnd(-7, 7), z: rnd(10, 19), k: Math.floor(rnd(0, 3)), c: Math.floor(rnd(0, 5)) }));
+function confetti(s, x, y, cols) {
+  const age = (s - POP + T) % T; if (age > 2.9) return;
+  for (const b of bits) {
+    const d = 1 - Math.exp(-2.3 * age), px = x + Math.cos(b.a) * b.v * d / 1.7, py = y + Math.sin(b.a) * b.v * d / 1.7 + 92 * age * age;
+    if (py > H + 20) continue;
+    at(px, py, b.r + b.w * age, [1, Math.cos(b.r + b.w * age * 1.2) * .5 + .62], () => { g.fillStyle = cols[b.c]; b.k ? g.fillRect(-b.z / 2, -b.z / 3.4, b.z, b.z / 1.7) : ball(0, 0, b.z / 2.6, cols[b.c]); });
+  }
+}
+function face(s, y, w, col) {                                       // two eyes that blink, a smile, pink cheeks
+  const shut = (s > 1.2 && s < 1.36) || (s > 1.95 && s < 2.08);
+  g.strokeStyle = col; g.lineWidth = 6; g.lineCap = 'round';
+  for (const e of [-1, 1]) { g.beginPath(); shut ? (g.moveTo(e * w - 6, y + 3), g.lineTo(e * w + 6, y + 3)) : (g.moveTo(e * w, y - 3), g.lineTo(e * w, y + 5)); g.stroke(); ball(e * (w + 17), y + 16, 7, P.pink); }
+  g.beginPath(); g.moveTo(-w * .55, y + 14); g.quadraticCurveTo(0, y + 31, w * .55, y + 14); g.stroke();
+}
+function words(s, lines, col, size, y0) {                           // the letters hop in a wave when it pops
+  g.font = `800 ${size}px "Plus Jakarta Sans"`; g.letterSpacing = `${-size * .04}px`; g.textBaseline = 'alphabetic'; g.fillStyle = col; let n = 0;
+  lines.forEach((l, i) => { let x = 52; for (const ch of l) {
+    const age = ((s - POP + T) % T) - .05 - n * .045, hop = age > 0 && age < .5 ? Math.sin(age / .5 * Math.PI) : 0;
+    at(x, y0 + i * size * 1.04 - hop * (i ? 9 : 24), hop * -.08, 1, () => g.fillText(ch, 0, 0)); x += g.measureText(ch).width; n++; } });
+}
+function deco(s, list) { list.forEach(([k, x, y, z, col], i) => at(x, y + Math.sin(s / T * Math.PI * 2 + i * 1.7) * 7, Math.sin(s / T * Math.PI * 2 + i) * .25 + i, 1, () => {
+  g.fillStyle = g.strokeStyle = col; g.lineWidth = z / 3.2; g.beginPath();
+  if (k === 'ring') { g.arc(0, 0, z * .7, 0, 7); g.stroke(); } else if (k === 'half') { g.arc(0, 0, z, Math.PI, 0); g.fill(); } else { g.moveTo(0, -z); g.lineTo(z, z * .8); g.lineTo(-z, z * .8); g.fill(); } })); }
+
+function birthday(s) {
+  g.fillStyle = P.pink; g.fillRect(0, 0, W, H);
+  deco(s, [['ring', 388, 62, 26, P.sun], ['tri', 62, 384, 22, P.purple], ['half', 742, 352, 28, P.mint], ['ring', 330, 396, 17, P.sky], ['half', 92, 56, 22, P.sky]]);
+  const o = openness(s), r = rattle(s), q = squash(s), bob = Math.sin(s / T * Math.PI * 4) * 4 * clamp(o), X = 544, Y = 418;
+  words(s, ["It's your", 'day!'], P.ink, 88, 218);
+  at(X, Y + 4, 0, 1, () => { g.fillStyle = '#E0408A'; g.beginPath(); g.ellipse(0, 0, 128, 11, 0, 0, 7); g.fill(); });
+  at(X + r * 5, Y - Math.abs(r) * 13, r * .06, [1 + q * .07, 1 - q * .12], () => {
+    box(-104, -166, 208, 60, 12, '#4B0BA3');                        // inside of the box
+    const lid = () => at(mix(0, 146, o), mix(-166, -246, o) - Math.sin(clamp(o) * Math.PI) * 40 + bob * 1.4 * o, mix(0, .58, o), mix(1, .94, clamp(o)), () => {
+      box(-118, -26, 236, 52, 13, '#A855FF'); box(-17, -26, 34, 52, 0, '#FFDB66');
+      shape('M0 -24C-37 -88 -101 -84 -89 -49C-82 -20 -29 -16 0 -24Z', P.sun); shape('M0 -24C37 -88 101 -84 89 -49C82 -20 29 -16 0 -24Z', P.sun);
+      shape('M-4 -28C-27 -61 -66 -69 -68 -51C-68 -36 -27 -28 -4 -28ZM4 -28C27 -61 66 -69 68 -51C68 -36 27 -28 4 -28Z', '#E09E00'); ball(0, -25, 14, P.sun);
+    });                                                             // behind the cake while it flies
+    if (o > .5) lid();
+    g.save(); g.beginPath(); g.rect(-260, -500, 520, 480); g.clip();  // nothing shows under the box
+    if (o > .02) at(0, mix(40, -160, o) + bob, Math.sin(s / T * Math.PI * 4 + 1) * .03, 1, () => {   // the cake
+      for (const [i, x] of [-44, 0, 44].entries()) {
+        box(x - 6, -150, 12, 46, 5, [P.sky, P.white, P.mint][i]);
+        const f = Math.sin(s / T * Math.PI * 2 * 9 + i * 2);
+        at(x, -152, f * .12, [1, 1 + f * .1], () => { shape('M0 4C-13 -6 -8 -20 0 -33C8 -20 13 -6 0 4Z', P.sun); shape('M0 2C-6 -4 -4 -11 0 -17C4 -11 6 -4 0 2Z', P.white); });
+      }
+      box(-84, -110, 168, 140, 20, P.cream);
+      shape('M-84 -86Q-84 -114 -60 -114H60Q84 -114 84 -86V-72Q84 -58 72 -58T60 -72Q58 -82 48 -82T36 -66Q35 -50 24 -50T11 -66Q10 -78 0 -78T-11 -64Q-12 -54 -24 -54T-37 -68Q-38 -82 -48 -82T-60 -70Q-61 -58 -72 -58T-84 -72Z', P.purple);
+      face(s, -32, 26, P.ink);
+    });
+    g.restore();
+    box(-104, -152, 208, 152, 14, P.purple); box(-17, -152, 34, 152, 0, P.sun);
+    if (o <= .5) lid();
+  });
+  confetti(s, X, Y - 190, [P.sun, P.purple, P.mint, P.white, P.sky]);
+}
+
+function anniversary(s) {
+  g.fillStyle = P.ink; g.fillRect(0, 0, W, H);
+  deco(s, [['ring', 400, 58, 25, P.mint], ['tri', 64, 378, 22, P.pink], ['half', 752, 88, 26, P.sky], ['ring', 336, 392, 17, P.sun], ['half', 96, 60, 22, P.purple]]);
+  const o = openness(s), r = rattle(s), q = squash(s), bob = Math.sin(s / T * Math.PI * 4) * 5 * clamp(o), X = 578, Y = 410, w = 152, h = 196;
+  words(s, ['Look at', 'you go!'], P.white, 88, 218);
+  at(X + r * 5, Y - Math.abs(r) * 13, r * .07, [1 + q * .05, 1 - q * .09], () => {
+    const flap = mix(1, -1, clamp(o));                              // 1 = folded down, -1 = folded up
+    const drawFlap = () => at(0, -h, 0, [1, flap], () => shape(`M${-w} 0H${w}L12 112Q0 122 -12 112Z`, flap > 0 ? '#B777FF' : '#7A1BE8'));
+    if (flap <= 0) drawFlap();
+    box(-w, -h, w * 2, h, 18, '#5E10C4');
+    if (o > .02) at(0, mix(-36, -122, o) + bob, Math.sin(s / T * Math.PI * 4 + 1) * .035, 1, () => {   // the card with a party hat
+      at(0, -156, 0, clamp(o * 1.5), () => { shape('M0 -70L34 -2Q0 10 -34 -2Z', P.pink); shape('M-17 -36L-27 -16Q0 -2 25 -14L18 -34Q0 -24 -17 -36Z', P.white); ball(0, -72, 11, P.white); });
+      box(-116, -164, 232, 200, 18, P.sun); face(s, -100, 36, P.ink);
+    });
+    g.fillStyle = P.purple; g.beginPath(); g.roundRect(-w, -h, w * 2, h, 18); g.save(); g.clip(); shape(`M${-w} ${-h}L0 ${-h * .42}L${w} ${-h}V0H${-w}Z`, P.purple); g.restore();
+    if (flap > 0) drawFlap();
+    const gone = clamp(o * 1.6);                                    // the seal splits when it opens
+    if (gone < 1) for (const e of [-1, 1]) at(e * gone * 120, -h + 108 + gone * 40, e * gone, 1 - gone, () => { g.save(); g.beginPath(); g.rect(e < 0 ? -50 : 0, -50, 50, 100); g.clip(); ball(0, 0, 36, P.pink); g.fillStyle = P.ink; g.font = '800 38px "Plus Jakarta Sans"'; g.letterSpacing = '0px'; g.textAlign = 'center'; g.fillText('K', 0, 14); g.textAlign = 'left'; g.restore(); });
+  });
+  confetti(s, X, Y - 210, [P.sun, P.pink, P.mint, P.white, P.sky]);
+}
+window.frame = (kind, t) => { g.setTransform(1, 0, 0, 1, 0, 0); ({ birthday, anniversary })[kind]((t * T + .34) % T); return c.toDataURL('image/png'); };
+window.ready = document.fonts.load('800 80px "Plus Jakarta Sans"').then(() => T);
+</script>

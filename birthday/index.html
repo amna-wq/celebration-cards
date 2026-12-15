@@ -10,7 +10,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Caveat:wght@700&family=Plus+Jakarta+Sans:wght@500;700;800&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="../wrap.css?v=2">
+<link rel="stylesheet" href="../wrap.css?v=3">
 <style>
 /* ---------- 0. the present ---------- */
 #s-gift{--bg:var(--pink);--fg:var(--ink)}
@@ -132,14 +132,6 @@
 .notes p{font-family:Caveat,"Segoe Print",cursive;font-weight:700;font-size:clamp(21px,min(6vw,3.4vh),28px);line-height:1.08}
 .notes cite{font-style:normal;font-weight:800;font-size:14px}
 
-/* ---------- 9. the CEO's wish ---------- */
-#s-ceo{--bg:#6A12D9;--fg:#fff}
-.letterhead{position:relative;width:min(500px,100%);background:#fff;color:var(--ink);border-radius:22px;box-shadow:0 10px 0 var(--ink);padding:30px 26px 34px;display:flex;flex-direction:column;gap:18px;--r:1deg}
-.letterhead .sig{align-self:flex-start;line-height:1.3;text-align:left}
-.letterhead .sig small{display:block;font-weight:700;font-size:14px}
-.wax{position:absolute;right:20px;bottom:-20px;width:78px;height:78px;border-radius:50%;background:var(--sun);color:var(--ink);display:grid;place-items:center;font-weight:800;font-size:36px;
-  box-shadow:inset 0 0 0 6px #FFDF80,0 5px 0 var(--ink)}
-
 #s-end{--bg:var(--sky);--fg:var(--ink);padding-bottom:28px}
 </style>
 </head>
@@ -260,10 +252,9 @@
 
   <section class="scene" id="s-ceo">
     <div class="in">
-      <span class="sample" data-sample>Sample text</span>
-      <h2 data-split>And one from the CEO</h2>
+      <h2 data-split>A note from the CEO</h2>
       <div class="letterhead pop" style="--d:450ms">
-        <p class="hand" data-split data-f="ceo"></p>
+        <div class="letter" id="letterBody"></div>
         <p class="sig"><span data-f="ceoFrom"></span><small>CEO, K-Brands</small></p>
         <span class="wax" aria-hidden="true">K</span>
       </div>
@@ -293,8 +284,8 @@
 /* Birthday card. The engine, and how a link carries a person, is in wrap.js.
    Never an age or a birth year: only the day and month are ever shown. */
 import { $, PAL, make, word, cap, str, list, isDate, day, reduced, loadCard, who, brokenLink, burst, burstAt, party, fill, dropIf, splitWords,
-  marquee, decorate, pullable, story, shake, posterKit, saveButton } from '../wrap.js?v=2';
-import { SHOWS, runShow } from './show.js?v=2';
+  writeLetter, marquee, decorate, pullable, story, shake, posterKit, saveButton } from '../wrap.js?v=3';
+import { SHOWS, runShow } from './show.js?v=3';
 
 const SAMPLE = { name: 'Sam Sample', first: 'Sam', team: 'Creative', date: '2026-06-15', club: ['Robin', 'Alex'],
   wishes: [{ t: 'A wish from a teammate goes here.', f: 'Robin' }, { t: 'And another one here.', f: 'Alex' }], ceo: { t: "The CEO's wish goes here.", f: 'The CEO' }, sample: true };
@@ -311,7 +302,7 @@ const RULES = {
 };
 
 const d = loadCard(raw => ({
-  ...who(raw), date: isDate(raw.date) ? raw.date : '', ceo: str(raw.ceo && raw.ceo.t, 240), ceoFrom: str(raw.ceo && raw.ceo.f, 40), club: list(raw.club, 7).map(n => str(n, 18)).filter(Boolean),
+  ...who(raw), date: isDate(raw.date) ? raw.date : '', ceo: str(raw.ceo && raw.ceo.t, 700), ceoFrom: str(raw.ceo && raw.ceo.f, 40), club: list(raw.club, 7).map(n => str(n, 18)).filter(Boolean),
   wishes: list(raw.wishes, 4).map(w => ({ t: str(w && w.t, 110), f: str(w && w.f, 30) })).filter(w => w.t)
 }), SAMPLE);
 
@@ -319,7 +310,7 @@ if (d) start(); else brokenLink($('giftTitle'), $('gift'));
 
 function start() {
   const when = d.date ? Date.parse(d.date) : 0, month = when ? day(when, { month: 'long' }) : '', dayMonth = when ? day(when, { day: 'numeric', month: 'long' }) : '';
-  const f = { first: d.first, name: d.name, ceo: d.ceo, ceoFrom: d.ceoFrom, passNo: when ? 'No. ' + d.date.slice(8) + d.date.slice(5, 7) : '' };
+  const f = { first: d.first, name: d.name, ceoFrom: d.ceoFrom, passNo: when ? 'No. ' + d.date.slice(8) + d.date.slice(5, 7) : '' };
   let pass = SHOWS[0], result = '', stopShow = null;              // result: what they did with the pass, for the picture
   const rules = (RULES[d.team] || []).map(t => t.replaceAll('{n}', d.first));
   if (d.club.length && month) {
@@ -329,6 +320,7 @@ function start() {
   document.title = `Happy birthday, ${d.first}!`;
   dropIf('s-club', !f.clubLine); dropIf('s-wish', !d.wishes.length); dropIf('s-ceo', !d.ceo); dropIf('s-team', !rules.length); dropIf('s-show', reduced);   // the shows are all movement
   fill(f, d.sample);
+  if (d.ceo) writeLetter($('letterBody'), d.ceo);
   splitWords(); marquee($('rows'), 'Happy birthday'); decorate(['s-cover', 's-show']);
 
   [[4, 15, PAL.pink], [17, 10, PAL.mint], [31, 8, PAL.sky], [64, 9, PAL.purple], [78, 13, PAL.pink], [90, 11, PAL.sky]].forEach(([x, s, c], i) => {

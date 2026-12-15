@@ -99,6 +99,21 @@ export function splitWords() {
     });
   });
 }
+/* A longer handwritten letter: one paragraph per line, sized down until it fits the screen. */
+export function writeLetter(box, text) {
+  let n = 0;
+  text.split(/\n+/).filter(t => t.trim()).forEach(t => {
+    const p = make('p', 'hand');
+    t.trim().split(/\s+/).forEach((word, i, all) => { const w = make('span', 'w'); w.style.setProperty('--n', n++); w.append(make('span', '', word)); p.append(w, i < all.length - 1 ? ' ' : ''); });
+    box.append(p);
+  });
+  const scene = box.closest('.scene'), inner = box.closest('.in'), fit = () => {
+    const cs = getComputedStyle(scene), room = scene.clientHeight - parseFloat(cs.paddingTop) - parseFloat(cs.paddingBottom) - 22; box.style.maxHeight = ''; box.classList.remove('long');
+    for (let s = 34; s >= 18; s--) { box.style.setProperty('--ls', s + 'px'); if (inner.scrollHeight <= room) return; }
+    box.classList.add('long'); box.style.maxHeight = Math.max(120, box.offsetHeight - (inner.scrollHeight - room)) + 'px';      // still too long for a tiny screen: it scrolls
+  };
+  fit(); document.fonts.ready.then(fit); addEventListener('resize', fit);
+}
 export function marquee(box, text) {
   for (let i = 0; i < 6; i++) box.append(make('p', '', (text + ' ').repeat(Math.max(4, Math.ceil(44 / (text.length + 1))) * 2)));
 }
