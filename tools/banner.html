@@ -98,6 +98,31 @@ function anniversary(s) {
   });
   confetti(s, X, Y - 210, [P.sun, P.pink, P.mint, P.white, P.sky]);
 }
-window.frame = (kind, t) => { g.setTransform(1, 0, 0, 1, 0, 0); ({ birthday, anniversary })[kind]((t * T + .34) % T); return c.toDataURL('image/png'); };
+function feedback(s) {                                              // a speech bubble puts on a hat and dark glasses
+  g.fillStyle = P.purple; g.fillRect(0, 0, W, H);
+  deco(s, [['ring', 392, 60, 25, P.sun], ['tri', 64, 382, 22, P.pink], ['half', 748, 388, 26, P.mint], ['ring', 340, 396, 17, P.mint], ['half', 96, 58, 22, P.ink]]);
+  const o = openness(s), q = squash(s), k = clamp(o), bob = Math.sin(s / T * Math.PI * 4) * 4, X = 606, Y = 398;
+  words(s, ['Say it.', 'No names.'], P.white, 74, 212);
+  const age = (s - POP + T) % T, f = span(age, .15, 2.1), path = a => [mix(690, 880, a), mix(236, -50, a) - Math.sin(a * Math.PI) * 14];
+  if (f > 0 && f < 1) {                                             // the message flies off
+    for (let i = 1; i < 7; i++) { const a = f - i * .05; if (a > .12) ball(...path(a), 4, '#D9B8FF'); }
+    at(...path(f), -.5 + f * .25, 1.5, () => { shape('M-26 -20L30 0L-26 20L-18 0Z', P.sun); shape('M-18 0L30 0L-26 20Z', '#E09E00'); });
+  }
+  at(X, Y + bob, 0, [1 + q * .06, 1 - q * .1], () => {
+    shape('M-96 -70L-122 4Q-124 14 -112 10L-20 -44Z', P.white); box(-146, -244, 292, 204, 64, P.white);
+    at(0, -146, 0, 1.45, () => face(s, 2, 36, P.ink));
+    if (k < .02) return;
+    const up = mix(-330, 0, Math.min(o, 1.04)), tilt = mix(.5, -.05, k);
+    at(0, -163 + up * .9, tilt * .3, 1, () => {                     // dark glasses
+      g.strokeStyle = P.ink; g.lineWidth = 12; g.beginPath(); g.moveTo(-22, -12); g.quadraticCurveTo(0, -22, 22, -12); g.moveTo(-104, -14); g.lineTo(-142, -24); g.moveTo(104, -14); g.lineTo(142, -24); g.stroke();
+      for (const e of [-1, 1]) at(e * 62, 0, 0, 1, () => { g.fillStyle = P.ink; g.beginPath(); g.roundRect(-46, -28, 92, 60, [14, 14, 30, 30]); g.fill(); g.strokeStyle = '#6C4BB0'; g.lineWidth = 7; g.lineCap = 'round'; g.beginPath(); g.moveTo(-24, 6); g.lineTo(-8, -14); g.moveTo(-6, 8); g.lineTo(4, -5); g.stroke(); });
+    });
+    at(0, -228 + up, tilt, 1, () => {                               // the hat
+      shape('M-88 -8L-72 -92Q-66 -112 -44 -108Q-18 -94 0 -94T44 -108Q66 -112 72 -92L88 -8Z', P.ink); shape('M-88 -8L-82 -42Q0 -26 82 -42L88 -8Z', P.sun);
+      g.fillStyle = P.ink; g.beginPath(); g.ellipse(0, -4, 148, 19, 0, 0, 7); g.fill();
+    });
+  });
+}
+window.frame = (kind, t) => { g.setTransform(1, 0, 0, 1, 0, 0); ({ birthday, anniversary, feedback })[kind]((t * T + .34) % T); return c.toDataURL('image/png'); };
 window.ready = document.fonts.load('800 80px "Plus Jakarta Sans"').then(() => T);
 </script>
